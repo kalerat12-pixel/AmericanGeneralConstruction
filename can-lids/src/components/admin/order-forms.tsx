@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState, type FormEvent } from "react";
 import { sendProof, updateOrder } from "@/app/admin/actions";
 import { ALL_STATUSES, STATUS_LABELS } from "@/lib/order-status";
 import { CARRIERS } from "@/lib/tracking";
@@ -8,6 +8,19 @@ import { Field, Input, Select, Textarea } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
 
 type State = { error?: string; ok?: string };
+
+/**
+ * Submits via onSubmit instead of the form `action` prop: React resets forms
+ * after an action, which would visually revert controlled selects to their
+ * initial values.
+ */
+function submitWith(dispatch: (fd: FormData) => void) {
+  return (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    startTransition(() => dispatch(fd));
+  };
+}
 
 function Result({ state }: { state: State }) {
   if (state.error) return <p role="alert" className="text-sm font-medium text-danger">{state.error}</p>;
@@ -23,7 +36,7 @@ export function StatusForm({ order }: { order: { id: string; status: string; car
   const [tracking, setTracking] = useState(order.trackingNumber ?? "");
   const [notify, setNotify] = useState(true);
   return (
-    <form action={action} className="space-y-4">
+    <form onSubmit={submitWith(action)} className="space-y-4">
       <input type="hidden" name="orderId" value={order.id} />
       <Field label="Status" htmlFor="status">
         <Select id="status" name="status" value={status} onChange={(e) => setStatus(e.target.value)}>
@@ -54,7 +67,7 @@ export function ProofForm({ orderId, defaultMessage, resend }: { orderId: string
   const [state, action, pending] = useActionState<State, FormData>(sendProof, {});
   const [message, setMessage] = useState(defaultMessage);
   return (
-    <form action={action} className="space-y-4">
+    <form onSubmit={submitWith(action)} encType="multipart/form-data" className="space-y-4">
       <input type="hidden" name="orderId" value={orderId} />
       <Field label="Proof image" htmlFor="proof" optional hint="PNG or JPG up to 5 MB. Leave empty to use the customer's on-screen preview.">
         <input id="proof" name="proof" type="file" accept="image/png,image/jpeg" className="block w-full text-sm file:mr-3 file:rounded-full file:border-0 file:bg-sand file:px-4 file:py-2 file:font-semibold" />
