@@ -141,8 +141,11 @@ Postgres migrations live in `prisma/postgres/migrations/`.
 On Supabase, use the **transaction pooler** (port 6543) URL with a dedicated login role:
 
 ```
-postgresql://ROLE.PROJECT_REF:PASSWORD@aws-1-us-east-1.pooler.supabase.com:6543/postgres?uselibpqcompat=true&sslmode=require
+postgresql://ROLE.PROJECT_REF:PASSWORD@aws-N-REGION.pooler.supabase.com:6543/postgres?uselibpqcompat=true&sslmode=require
 ```
+
+Copy the exact pooler host (`aws-0`, `aws-1` or `aws-2`, plus region) from Supabase → **Connect** → Transaction pooler.
+Using the wrong cluster gives the error `tenant/user ... not found`.
 
 The tables are owned by that role with row-level security enabled and no grants to
 Supabase's `anon` / `authenticated` roles, so the Supabase REST API can't read them.
