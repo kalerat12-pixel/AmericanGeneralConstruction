@@ -220,7 +220,7 @@ export function Customizer({ initialQuantity, canceled }: { initialQuantity: num
             {view === "2d" ? (
               <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-ink-2">
                 <input type="checkbox" checked={guides} onChange={(e) => setGuides(e.target.checked)} className="h-4 w-4 accent-ink" />
-                Print area
+                Logo area
               </label>
             ) : (
               <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-ink-2">
