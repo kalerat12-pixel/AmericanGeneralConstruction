@@ -1,17 +1,20 @@
-import { readdir, readFile } from "node:fs/promises";
-import { resolve } from "node:path";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/admin-auth";
+import { storage } from "@/lib/storage";
 
 /** Development helper: previews emails saved to storage/outbox when RESEND_API_KEY isn't set. */
 export default async function Outbox({ searchParams }: { searchParams: Promise<{ f?: string }> }) {
   await requireAdmin();
   if (process.env.RESEND_API_KEY) notFound();
-  const dir = resolve(/* turbopackIgnore: true */ process.env.LOCAL_STORAGE_DIR || "./storage", "outbox");
-  const files = (await readdir(dir).catch(() => [] as string[])).filter((f) => f.endsWith(".html")).sort().reverse();
+  const files = (await storage().list("outbox/"))
+    .map((k) => k.slice("outbox/".length))
+    .filter((f) => /^[\w.-]+\.html$/.test(f))
+    .sort()
+    .reverse();
   const { f } = await searchParams;
   const selected = f && files.includes(f) ? f : files[0];
-  const html = selected ? await readFile(resolve(/* turbopackIgnore: true */ dir, selected), "utf8") : null;
+  const bytes = selected ? await storage().readAll(`outbox/${selected}`) : null;
+  const html = bytes ? new TextDecoder().decode(bytes) : null;
   const to = html?.match(/<!-- to: (.*?) \|/)?.[1];
 
   return (

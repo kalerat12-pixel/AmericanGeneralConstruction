@@ -10,10 +10,11 @@ import { Field, Input } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Test checkout", robots: { index: false } };
+export const dynamic = "force-dynamic";
 
 /**
- * DEVELOPMENT ONLY: stands in for Stripe Checkout when no Stripe keys are set,
- * so the whole order flow can be reviewed locally. Disabled in production.
+ * TEST ONLY: stands in for Stripe Checkout when no Stripe keys are set, so the
+ * whole order flow can be reviewed (see mockCheckoutEnabled). Disabled in production.
  */
 export default async function MockCheckout({ searchParams }: { searchParams: Promise<{ order?: string; t?: string }> }) {
   if (!mockCheckoutEnabled()) notFound();

@@ -1,7 +1,6 @@
 import "server-only";
-import { mkdir, writeFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
 import { SITE } from "@/config/site";
+import { storage } from "@/lib/storage";
 
 export interface EmailMessage {
   to: string;
@@ -13,7 +12,7 @@ export interface EmailMessage {
 
 /**
  * Sends through Resend (https://resend.com) when RESEND_API_KEY is set.
- * Otherwise the email is written to ./storage/outbox so you can preview it at
+ * Otherwise the email is saved to the storage "outbox/" folder so you can preview it at
  * /admin/outbox during development. Email failures never break an order.
  */
 export async function sendEmail(msg: EmailMessage): Promise<{ ok: boolean; id?: string }> {
@@ -22,13 +21,11 @@ export async function sendEmail(msg: EmailMessage): Promise<{ ok: boolean; id?: 
 
   if (!key) {
     try {
-      const dir = resolve(/* turbopackIgnore: true */ process.env.LOCAL_STORAGE_DIR || "./storage", "outbox");
-      await mkdir(dir, { recursive: true });
       const stamp = new Date().toISOString().replace(/[:.]/g, "-");
       const slug = msg.subject.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 60);
       const meta = `<!-- to: ${msg.to.replace(/--/g, "")} | from: ${from.replace(/--/g, "")} -->\n`;
-      await writeFile(join(dir, `${stamp}-${slug}.html`), meta + msg.html);
-      console.info(`[email:dev] "${msg.subject}" -> ${msg.to} (saved to storage/outbox)`);
+      await storage().put(`outbox/${stamp}-${slug}.html`, new TextEncoder().encode(meta + msg.html), "text/html");
+      console.info(`[email:dev] "${msg.subject}" -> ${msg.to} (saved to outbox)`);
       return { ok: true };
     } catch (err) {
       console.error("[email:dev] failed to write outbox", err);

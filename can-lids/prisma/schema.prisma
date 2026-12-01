@@ -1,10 +1,9 @@
-// Orders database.
+// Orders database — THIS FILE IS THE SOURCE OF TRUTH.
 //
 // Local development uses SQLite (DATABASE_URL="file:./dev.db").
-// To switch to Postgres: change `provider` below to "postgresql", set
-// DATABASE_URL to your Postgres connection string, delete prisma/migrations,
-// and run `npx prisma migrate dev --name init`. src/lib/db.ts picks the right
-// driver adapter from the URL automatically. See README → "Switching to Postgres".
+// prisma/postgres/schema.prisma is generated from this file for Postgres
+// (scripts/sync-prisma-schemas.mjs); prisma.config.ts and src/lib/db.ts pick
+// SQLite or Postgres automatically from DATABASE_URL. See README.
 
 generator client {
   provider = "prisma-client"

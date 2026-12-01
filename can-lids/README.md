@@ -128,38 +128,64 @@ npm run images:render
 
 ## Deploy to Vercel
 
-1. **Database:** SQLite files don't persist on Vercel. Create a Postgres database
-   (Vercel Postgres / Neon / Supabase), then switch Prisma to it:
-   - In `prisma/schema.prisma` set `provider = "postgresql"`.
-   - Delete `prisma/migrations/` and create a fresh migration against Postgres:
+The preview deployment uses **Supabase Postgres** (orders) and a **private Vercel Blob
+store** (logos, previews, proofs, dev email outbox).
 
-```bash
-DATABASE_URL="postgresql://..." npx prisma migrate dev --name init
+### Database (Postgres)
+
+`prisma/schema.prisma` (SQLite) is the source of truth. `scripts/sync-prisma-schemas.mjs`
+generates `prisma/postgres/schema.prisma`, and `prisma.config.ts` / `src/lib/db.ts` switch
+to Postgres automatically when `DATABASE_URL` starts with `postgres://` or `postgresql://`.
+Postgres migrations live in `prisma/postgres/migrations/`.
+
+On Supabase, use the **transaction pooler** (port 6543) URL with a dedicated login role:
+
+```
+postgresql://ROLE.PROJECT_REF:PASSWORD@aws-1-us-east-1.pooler.supabase.com:6543/postgres?uselibpqcompat=true&sslmode=require
 ```
 
-   `src/lib/db.ts` picks the Postgres driver automatically from the URL.
-   (Alternatively keep SQLite syntax and use Turso: `DATABASE_URL=libsql://...` + `DATABASE_AUTH_TOKEN`.)
-2. **File storage:** Vercel's disk isn't persistent, so set `STORAGE_DRIVER=s3` and the
-   `S3_*` variables (AWS S3, Cloudflare R2, Backblaze B2…). Keep the bucket **private**
-   and add a CORS rule allowing `PUT` from your domain with the `Content-Type` header.
-   Logos upload straight from the browser to the bucket, so the 10 MB limit isn't
-   affected by Vercel's request-size limit.
-3. **Import the repo** in Vercel and set **Root Directory** to `can-lids`.
-4. **Environment variables:** copy everything from `.env.example` into Vercel →
-   Settings → Environment Variables (production values, live or test Stripe keys).
-   Set `NEXT_PUBLIC_SITE_URL` to your real domain.
-5. **Build command:** keep the default (`npm run build`). Run migrations against the
-   production database once (and after future schema changes):
+The tables are owned by that role with row-level security enabled and no grants to
+Supabase's `anon` / `authenticated` roles, so the Supabase REST API can't read them.
+(`sslmode=require` encrypts the connection; to also verify the server certificate,
+download Supabase's CA certificate and use `sslmode=verify-full&sslrootcert=...`.)
+
+After changing the schema: edit `prisma/schema.prisma`, run `npm run db:migrate` locally
+(SQLite), then create the Postgres migration and apply it with a session-pooler URL (port 5432):
+
+```bash
+DATABASE_URL="postgresql://..." npx prisma migrate dev --create-only --name your_change
+```
 
 ```bash
 DATABASE_URL="postgresql://..." npx prisma migrate deploy
 ```
 
-6. **Stripe webhook:** in the Stripe Dashboard → Developers → Webhooks, add
+### File storage
+
+`STORAGE_DRIVER=vercel-blob` uses the `BLOB_READ_WRITE_TOKEN` that Vercel adds when a
+Blob store is connected to the project. Use a **private** store. Logos upload straight
+from the browser to Blob (via short-lived tokens from `/api/uploads/blob`), so the
+10 MB limit isn't affected by Vercel's 4.5 MB request limit. `STORAGE_DRIVER=s3` works
+too (AWS S3, Cloudflare R2, …).
+
+### Vercel project settings
+
+- **Root Directory:** `can-lids` · Framework: Next.js · default build command.
+- **Environment variables:** see `.env.example`. Required: `APP_SECRET`, `DATABASE_URL`,
+  `ADMIN_PASSWORD`, `STORAGE_DRIVER`, `BLOB_READ_WRITE_TOKEN` (automatic),
+  `NEXT_PUBLIC_SITE_URL` (your domain, for production).
+- **Previews without Stripe:** set `ALLOW_MOCK_CHECKOUT=true` for the *Preview*
+  environment to use the simulated checkout. It never works on production deployments.
+
+### Going live
+
+1. Add your domain and set `NEXT_PUBLIC_SITE_URL`.
+2. Stripe: set `STRIPE_SECRET_KEY` and add a webhook for
    `https://YOUR-DOMAIN/api/webhooks/stripe` with events `checkout.session.completed`,
-   `checkout.session.async_payment_succeeded` and `checkout.session.expired`. Put the
+   `checkout.session.async_payment_succeeded` and `checkout.session.expired`; put its
    signing secret in `STRIPE_WEBHOOK_SECRET`.
-7. **Email:** verify your domain in Resend, then set `RESEND_API_KEY` and `EMAIL_FROM`.
+3. Email: verify your domain in Resend, then set `RESEND_API_KEY`, `EMAIL_FROM` and
+   `ADMIN_NOTIFICATION_EMAIL`.
 
 ## Security notes
 

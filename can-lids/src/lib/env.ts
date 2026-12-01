@@ -24,11 +24,14 @@ export function stripeConfigured(): boolean {
 }
 
 /**
- * Without Stripe keys, local development uses a simulated checkout so the whole
- * flow can be reviewed. This is never available in production.
+ * Without Stripe keys, a simulated checkout lets the whole flow be reviewed:
+ * always in local development, and on Vercel *preview* deployments only when
+ * ALLOW_MOCK_CHECKOUT=true. Never on production deployments.
  */
 export function mockCheckoutEnabled(): boolean {
-  return !stripeConfigured() && !isProd;
+  if (stripeConfigured()) return false;
+  if (!isProd) return true;
+  return process.env.VERCEL_ENV === "preview" && process.env.ALLOW_MOCK_CHECKOUT === "true";
 }
 
 export function adminEmail(): string | undefined {

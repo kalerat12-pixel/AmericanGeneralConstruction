@@ -102,8 +102,21 @@ export function Customizer({ initialPack, canceled }: { initialPack: PackId; can
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Upload failed.");
-      const put = await fetch(data.target.url, { method: "PUT", headers: data.target.headers, body: file });
-      if (!put.ok) throw new Error((await put.json().catch(() => null))?.error || "Upload failed.");
+      const target = data.target as
+        | { kind: "put"; url: string; headers: Record<string, string> }
+        | { kind: "vercel-blob"; pathname: string; handleUploadUrl: string; contentType: string };
+      if (target.kind === "vercel-blob") {
+        const { upload } = await import("@vercel/blob/client");
+        await upload(target.pathname, file, {
+          access: "private",
+          handleUploadUrl: target.handleUploadUrl,
+          clientPayload: data.uploadId,
+          contentType: target.contentType,
+        });
+      } else {
+        const put = await fetch(target.url, { method: "PUT", headers: target.headers, body: file });
+        if (!put.ok) throw new Error((await put.json().catch(() => null))?.error || "Upload failed.");
+      }
       const done = await fetch(`/api/uploads/${data.uploadId}/complete`, { method: "POST" });
       const doneData = await done.json();
       if (!done.ok) throw new Error(doneData.error || "Upload failed.");
