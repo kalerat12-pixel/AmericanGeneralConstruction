@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { amountToFreeShipping, computeTotals, MAX_QUANTITY, MIN_QUANTITY, nextTier, QUICK_QUANTITIES, SHIPPING, TIERS, tierFor, tierRangeLabel, tierUnitCents } from "@/config/pricing";
-import { COLOR_VARIATION_NOTE, DEFAULT_LID_COLOR, getColor } from "@/config/colors";
+import { COLOR_VARIATION_NOTE, DEFAULT_LID_COLOR, getColor, paintFor } from "@/config/colors";
 import { SITE } from "@/config/site";
 import { money, formatBytes } from "@/lib/format";
 import { buildLogoMask, DEFAULT_LOGO_SETTINGS, engraveLogo, loadImage, suggestSettings, type LogoSettings } from "@/lib/logo";
@@ -65,10 +65,10 @@ export function Customizer({ initialQuantity, canceled }: { initialQuantity: num
 
   useEffect(() => () => { if (objectUrl.current) URL.revokeObjectURL(objectUrl.current); }, []);
 
-  const lidHex = getColor(lidColor)!.hex;
+  const paint = useMemo(() => paintFor(lidColor), [lidColor]);
 
   const mask = useMemo(() => (img ? buildLogoMask(img, settings, 30) : null), [img, settings]);
-  const tinted = useMemo(() => (mask && !mask.empty ? engraveLogo(mask.canvas, lidHex) : null), [mask, lidHex]);
+  const tinted = useMemo(() => (mask && !mask.empty ? engraveLogo(mask.canvas, paint) : null), [mask, paint]);
 
   const parsedQty = Number(qtyInput);
   const totals = computeTotals(parsedQty);
@@ -231,9 +231,9 @@ export function Customizer({ initialQuantity, canceled }: { initialQuantity: num
           </div>
           <div className="relative aspect-square">
             <div className={view === "2d" ? "absolute inset-0 p-4 sm:p-8" : "hidden"}>
-              <LidPreview2D ref={previewRef} lidHex={lidHex} logo={tinted} guides={guides} label={previewLabel} />
+              <LidPreview2D ref={previewRef} paint={paint} logo={tinted} guides={guides} label={previewLabel} />
             </div>
-            {view === "3d" && <LidViewer lidHex={lidHex} logo={tinted} showCan={onCan} className="absolute inset-0" />}
+            {view === "3d" && <LidViewer paint={paint} logo={tinted} showCan={onCan} className="absolute inset-0" />}
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-white/60 px-5 py-3.5 text-sm">
             <span><span className="font-semibold">{getColor(lidColor)!.name}</span> · logo engraved</span>

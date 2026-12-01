@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin-auth";
 import { signedFileUrl } from "@/lib/signing";
 import { formatBytes, formatDateTime, money } from "@/lib/format";
-import { getColor } from "@/config/colors";
+import { getColor, swatchBackground } from "@/config/colors";
 import { getTier } from "@/config/pricing";
 import { SITE } from "@/config/site";
 import { trackingUrl } from "@/lib/tracking";
@@ -63,7 +63,7 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
               </figure>
             </div>
             <dl className="mt-6 grid grid-cols-2 gap-y-2 text-sm sm:grid-cols-4">
-              <dt className="text-muted">Color</dt><dd className="flex items-center gap-1.5"><span className="h-3.5 w-3.5 rounded-full ring-1 ring-line" style={{ background: lid?.hex }} />{lid?.name}</dd>
+              <dt className="text-muted">Color</dt><dd className="flex items-center gap-1.5"><span className="h-3.5 w-3.5 rounded-full ring-1 ring-line" style={{ background: lid ? swatchBackground(lid) : undefined }} />{lid?.name}</dd>
               <dt className="text-muted">Logo</dt><dd>Engraved</dd>
               <dt className="text-muted">Engrave</dt><dd>{order.logoMode === "shape" ? "Whole shape" : `${order.logoMode} parts (${order.logoThreshold})`}</dd>
               <dt className="text-muted">Size</dt><dd>{order.logoScale}% of area</dd>

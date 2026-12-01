@@ -156,19 +156,42 @@ export function tintMask(mask: HTMLCanvasElement, hex: string): HTMLCanvasElemen
   return c;
 }
 
+/** A lid's paint: one color, or two for color-shift filaments (hex → hex2). */
+export interface LidPaint {
+  hex: string;
+  hex2?: string;
+}
+
+/** Average of the paint's colors (used to decide light vs dark shading). */
+export function paintBaseHex(paint: LidPaint): string {
+  return paint.hex2 ? mixHex(paint.hex, paint.hex2, 0.5) : paint.hex;
+}
+
+export function mixHex(a: string, b: string, t: number): string {
+  const pa = parseInt(a.slice(1), 16);
+  const pb = parseInt(b.slice(1), 16);
+  const ch = [16, 8, 0].map((sh) => Math.round(((pa >> sh) & 255) * (1 - t) + ((pb >> sh) & 255) * t));
+  return `#${ch.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+}
+
+export function isDarkPaint(paint: LidPaint | string): boolean {
+  return luminanceOfHex(typeof paint === "string" ? paint : paintBaseHex(paint)) < 0.12;
+}
+
 /**
- * Renders a logo mask as an engraving in the lid's own color: a slightly
- * darker (or, on very dark lids, lighter) recess with a shadowed top edge and
- * a faint highlight on the bottom edge, so it reads as cut into the surface.
+ * Renders a logo mask as an engraving: a translucent overlay (slightly
+ * darker recess — or lighter on very dark lids — with a shadowed top edge and
+ * a faint highlight on the bottom edge). Because it's an overlay it works on
+ * any lid color, including two-tone color-shift filaments.
  */
-export function engraveLogo(mask: HTMLCanvasElement, lidHex: string): HTMLCanvasElement {
+export function engraveLogo(mask: HTMLCanvasElement, paint: LidPaint | string): HTMLCanvasElement {
   const w = mask.width;
   const h = mask.height;
   const d = Math.max(1, Math.round(h / 60)); // edge thickness (~0.2 mm)
-  const dark = luminanceOfHex(lidHex) < 0.12;
-  const floor = dark ? shade(lidHex, 0.16) : shade(lidHex, -0.3);
-  const shadow = dark ? shade(lidHex, -0.6) : shade(lidHex, -0.58);
-  const highlight = dark ? shade(lidHex, 0.32) : shade(lidHex, 0.35);
+  const dark = isDarkPaint(paint);
+  const floor = dark ? "rgba(255,255,255,0.16)" : "rgba(0,0,0,0.26)";
+  const shadow = dark ? "rgba(0,0,0,0.75)" : "rgba(0,0,0,0.5)";
+  const highlight = dark ? "rgba(255,255,255,0.32)" : "rgba(255,255,255,0.55)";
 
   const out = document.createElement("canvas");
   out.width = w;
@@ -212,14 +235,14 @@ export function shade(hex: string, amount: number): string {
 
 /**
  * Draws the lid seen from above (keyring tab pointing away/up) using the real
- * outline traced from the STL, all in one color: the flat face, the slightly
- * shadowed edge chamfer and thumb recess, and the engraved logo (pass the
- * result of engraveLogo) in the 33 × 12 mm logo area.
+ * outline traced from the STL: the flat face, the slightly shaded edge chamfer
+ * and thumb recess, and the engraved logo (pass the result of engraveLogo) in
+ * the 33 × 12 mm logo area. Two-tone paints are drawn as a diagonal blend.
  */
 export function drawLidTop(
   ctx: CanvasRenderingContext2D,
   size: number,
-  lidHex: string,
+  paint: LidPaint,
   logo: HTMLCanvasElement | null,
   opts: { guides?: boolean; background?: string } = {},
 ) {
@@ -238,44 +261,63 @@ export function drawLidTop(
   const outline = new Path2D(LID_SHAPE.outline);
   const face = new Path2D(LID_SHAPE.face);
   const L = LID_SHAPE.logo;
+  const dark = isDarkPaint(paint);
+
+  // Base color: solid, or a diagonal blend for color-shift filaments.
+  const base = (light: number) => {
+    if (!paint.hex2) return shade(paint.hex, light);
+    const g = ctx.createLinearGradient(vx, vy, vx + vw, vy + vh);
+    g.addColorStop(0.12, shade(paint.hex, light));
+    g.addColorStop(0.5, shade(mixHex(paint.hex, paint.hex2, 0.5), light));
+    g.addColorStop(0.88, shade(paint.hex2, light));
+    return g;
+  };
 
   // Soft contact shadow under the whole lid
   ctx.save();
   ctx.shadowColor = "rgba(14,15,17,0.25)";
   ctx.shadowBlur = size * 0.04;
   ctx.shadowOffsetY = size * 0.02;
-  const edgeHex = luminanceOfHex(lidHex) < 0.12 ? shade(lidHex, 0.12) : shade(lidHex, -0.16);
-  ctx.fillStyle = edgeHex;
+  ctx.fillStyle = base(0);
   ctx.fill(outline, "evenodd");
   ctx.restore();
 
   // Edge chamfer + thumb recess: same filament, shaded because they sit lower
-  ctx.fillStyle = edgeHex;
-  ctx.fill(outline, "evenodd");
   ctx.save();
   ctx.clip(outline, "evenodd");
+  ctx.fillStyle = base(0);
+  ctx.fillRect(vx - 1, vy - 1, vw + 2, vh + 2);
+  ctx.fillStyle = dark ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.14)";
+  ctx.fillRect(vx - 1, vy - 1, vw + 2, vh + 2);
   const shadeGrad = ctx.createLinearGradient(vx, vy, vx + vw, vy + vh);
-  shadeGrad.addColorStop(0, "rgba(255,255,255,0.18)");
-  shadeGrad.addColorStop(1, "rgba(0,0,0,0.18)");
+  shadeGrad.addColorStop(0, "rgba(255,255,255,0.16)");
+  shadeGrad.addColorStop(1, "rgba(0,0,0,0.16)");
   ctx.fillStyle = shadeGrad;
   ctx.fillRect(vx, vy, vw, vh);
   ctx.restore();
 
-  // Flat top face in the lid color (holes reveal the recess beneath)
+  // Flat top face (holes reveal the recess beneath), with a gentle sheen
+  const sheen = ctx.createLinearGradient(vx, vy, vx + vw * 0.6, vy + vh);
+  sheen.addColorStop(0, "rgba(255,255,255,0.08)");
+  sheen.addColorStop(1, "rgba(0,0,0,0.06)");
+  const paintFace = () => {
+    ctx.fillStyle = base(0);
+    ctx.fillRect(vx - 1, vy - 1, vw + 2, vh + 2);
+    ctx.fillStyle = sheen;
+    ctx.fillRect(vx - 1, vy - 1, vw + 2, vh + 2);
+  };
   ctx.save();
   ctx.clip(face, "evenodd");
-  const faceGrad = ctx.createLinearGradient(vx, vy, vx + vw * 0.6, vy + vh);
-  faceGrad.addColorStop(0, shade(lidHex, 0.08));
-  faceGrad.addColorStop(1, shade(lidHex, -0.06));
-  ctx.fillStyle = faceGrad;
-  ctx.fillRect(vx - 1, vy - 1, vw + 2, vh + 2);
+  paintFace();
   ctx.restore();
   if (L) {
-    // The logo strip is flat lid face — paint over the removed inlay, kept inside the face.
+    // The logo strip is flat lid face — paint over the removed inlay, kept inside the outline.
     ctx.save();
     ctx.clip(outline, "evenodd");
-    ctx.fillStyle = faceGrad;
-    ctx.fillRect(L.x, L.y, L.w, L.h);
+    ctx.beginPath();
+    ctx.rect(L.x, L.y, L.w, L.h);
+    ctx.clip();
+    paintFace();
     ctx.restore();
   }
 

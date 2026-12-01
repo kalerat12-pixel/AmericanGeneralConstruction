@@ -9,6 +9,8 @@ interface CanSpec {
   rotY?: number;
   body: string;
   lid: string;
+  /** Second color for color-shift filaments. */
+  lid2?: string;
   /** Unused (lids are one color; the logo is engraved). Kept so old shot lists still parse. */
   logoColor?: string;
   logo: string;
@@ -29,10 +31,10 @@ interface Shot {
 
 let model: LidModel | null = null;
 
-async function logoCanvas(url: string, lidHex: string) {
+async function logoCanvas(url: string, paint: { hex: string; hex2?: string }) {
   const img = await loadImage(url);
   const mask = buildLogoMask(img, suggestSettings(img), 30);
-  return engraveLogo(mask.canvas, lidHex);
+  return engraveLogo(mask.canvas, paint);
 }
 
 async function renderShot(shot: Shot): Promise<string> {
@@ -42,7 +44,8 @@ async function renderShot(shot: Shot): Promise<string> {
   stage.resize(shot.width, shot.height);
 
   for (const c of shot.cans) {
-    const lid = createLid(model, c.lid, await logoCanvas(c.logo, c.lid));
+    const paint = { hex: c.lid, hex2: c.lid2 };
+    const lid = createLid(model, paint, await logoCanvas(c.logo, paint));
     if (c.looseLid) {
       lid.group.position.set(c.x, 0, c.z);
       lid.group.rotation.set(c.tilt ?? 0, c.rotY ?? 0, 0);

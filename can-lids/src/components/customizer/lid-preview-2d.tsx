@@ -1,7 +1,7 @@
 "use client";
 
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
-import { drawLidTop } from "@/lib/logo";
+import { drawLidTop, type LidPaint } from "@/lib/logo";
 
 export interface LidPreviewHandle {
   /** PNG data URL of the preview (without guides), for the order record. */
@@ -10,12 +10,12 @@ export interface LidPreviewHandle {
 
 /** Top-down 2D preview of the lid with the engraved logo. */
 export const LidPreview2D = forwardRef<LidPreviewHandle, {
-  lidHex: string;
+  paint: LidPaint;
   logo: HTMLCanvasElement | null;
   guides?: boolean;
   className?: string;
   label: string;
-}>(function LidPreview2D({ lidHex, logo, guides = false, className = "", label }, ref) {
+}>(function LidPreview2D({ paint, logo, guides = false, className = "", label }, ref) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -26,27 +26,27 @@ export const LidPreview2D = forwardRef<LidPreviewHandle, {
       if (!size) return;
       canvas.width = size;
       canvas.height = size;
-      drawLidTop(canvas.getContext("2d")!, size, lidHex, logo, { guides });
+      drawLidTop(canvas.getContext("2d")!, size, paint, logo, { guides });
     };
     draw();
     const ro = new ResizeObserver(draw);
     ro.observe(canvas);
     return () => ro.disconnect();
-  }, [lidHex, logo, guides]);
+  }, [paint, logo, guides]);
 
   useImperativeHandle(ref, () => ({
     snapshot(size = 640) {
       const c = document.createElement("canvas");
       c.width = size;
       c.height = size;
-      drawLidTop(c.getContext("2d")!, size, lidHex, logo, { background: "#EFEDE7" });
+      drawLidTop(c.getContext("2d")!, size, paint, logo, { background: "#EFEDE7" });
       try {
         return c.toDataURL("image/png");
       } catch {
         return null;
       }
     },
-  }), [lidHex, logo]);
+  }), [paint, logo]);
 
   return <canvas ref={canvasRef} className={`aspect-square w-full ${className}`} role="img" aria-label={label} />;
 });

@@ -16,7 +16,7 @@ export function HeroVisual() {
     setMode("3d");
     if (!logo) {
       const img = await loadImage("/images/logos/kettlecrest.svg");
-      setLogo(engraveLogo(buildLogoMask(img, suggestSettings(img), 30).canvas, "#17181B"));
+      setLogo(engraveLogo(buildLogoMask(img, suggestSettings(img), 30).canvas, { hex: "#17181B" }));
     }
   };
 
@@ -25,14 +25,14 @@ export function HeroVisual() {
       {mode === "photo" ? (
         <Image
           src="/images/hero.webp"
-          alt="Three cans fitted with custom clip-on lids over the drink opening: a black lid, a yellow lid and a white lid, each with a logo engraved into the top"
+          alt="Three cans fitted with custom clip-on lids over the drink opening: a black lid, a yellow lid and a red-and-black color-shift lid, each with a logo engraved into the top"
           fill
           priority
           sizes="(min-width: 1024px) 560px, 100vw"
           className="object-cover"
         />
       ) : (
-        <LidViewer lidHex="#17181B" logo={logo} className="absolute inset-0" />
+        <LidViewer paint={{ hex: "#17181B" }} logo={logo} className="absolute inset-0" />
       )}
       <div className="absolute right-4 bottom-4 left-4 flex items-end justify-between gap-3">
         <div className="hidden rounded-2xl bg-white/90 px-4 py-3 text-sm shadow-card ring-1 ring-line backdrop-blur sm:block">

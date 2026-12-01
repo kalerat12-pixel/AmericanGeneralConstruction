@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { LidPaint } from "@/lib/logo";
 
 export interface LidViewerProps {
-  lidHex: string;
+  paint: LidPaint;
   /** Engraved logo canvas (see engraveLogo, 33 × 12 mm). */
   logo: HTMLCanvasElement | null;
   showCan?: boolean;
@@ -13,7 +14,7 @@ export interface LidViewerProps {
 }
 
 type SceneApi = {
-  setColor(hex: string): void;
+  setPaint(p: LidPaint): void;
   setLogo(c: HTMLCanvasElement | null): void;
   setShowCan(v: boolean): void;
 };
@@ -22,15 +23,15 @@ type SceneApi = {
  * Interactive 3D lid (drag to rotate, scroll/pinch to zoom). three.js and the
  * STL are only downloaded when this component mounts.
  */
-export function LidViewer({ lidHex, logo, showCan = false, autoRotate = true, className = "", label }: LidViewerProps) {
+export function LidViewer({ paint, logo, showCan = false, autoRotate = true, className = "", label }: LidViewerProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const apiRef = useRef<SceneApi | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   // Latest props, read once the async scene setup finishes.
-  const latest = useRef({ lidHex, logo, showCan });
+  const latest = useRef({ paint, logo, showCan });
   useEffect(() => {
-    latest.current = { lidHex, logo, showCan };
+    latest.current = { paint, logo, showCan };
   });
 
   useEffect(() => {
@@ -51,7 +52,7 @@ export function LidViewer({ lidHex, logo, showCan = false, autoRotate = true, cl
         if (disposed) return;
         const stage = lib.createStage(canvas, { background: null });
         stage.ground.position.y = 0;
-        const lid = lib.createLid(model, latest.current.lidHex, latest.current.logo);
+        const lid = lib.createLid(model, latest.current.paint, latest.current.logo);
         const can = lib.createCan("#22262d");
         can.visible = false;
         stage.scene.add(can);
@@ -111,7 +112,7 @@ export function LidViewer({ lidHex, logo, showCan = false, autoRotate = true, cl
         loop();
 
         apiRef.current = {
-          setColor: (hex) => lid.setColor(hex),
+          setPaint: (p) => lid.setPaint(p),
           setLogo: (c) => lid.setLogo(c),
           setShowCan: (v) => frame(v),
         };
@@ -139,7 +140,9 @@ export function LidViewer({ lidHex, logo, showCan = false, autoRotate = true, cl
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => { apiRef.current?.setColor(lidHex); }, [lidHex, status]);
+  const paintKey = `${paint.hex}${paint.hex2 ?? ""}`;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { apiRef.current?.setPaint(paint); }, [paintKey, status]);
   useEffect(() => { apiRef.current?.setLogo(logo); }, [logo, status]);
   useEffect(() => { apiRef.current?.setShowCan(showCan); }, [showCan, status]);
 

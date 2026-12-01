@@ -7,7 +7,7 @@ import * as THREE from "three";
 import { STLLoader } from "three/addons/loaders/STLLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { LID } from "../../config/lid";
-import { shade } from "../logo";
+import { isDarkPaint, type LidPaint } from "../logo";
 
 /** Height of the top of a 12 oz can's double seam. */
 export const CAN_SEAM_TOP = 122.2;
@@ -70,9 +70,10 @@ export async function loadLidModel(url: string): Promise<LidModel> {
   };
 }
 
-export function lidMaterial(hex: string): THREE.MeshPhysicalMaterial {
+export function lidMaterial(): THREE.MeshPhysicalMaterial {
   return new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color(hex),
+    color: 0xffffff,
+    vertexColors: true,
     roughness: 0.55,
     metalness: 0,
     clearcoat: 0.12,
@@ -82,35 +83,61 @@ export function lidMaterial(hex: string): THREE.MeshPhysicalMaterial {
   });
 }
 
+/**
+ * Writes per-vertex colors: a solid color, or a diagonal blend for two-tone
+ * color-shift filaments. The edge chamfer / thumb recess group is shaded
+ * slightly (darker on light lids, lighter on dark ones) because it sits lower.
+ */
+function applyPaint(geometry: THREE.BufferGeometry, paint: LidPaint) {
+  const pos = geometry.getAttribute("position");
+  const box = geometry.boundingBox ?? (geometry.computeBoundingBox(), geometry.boundingBox!);
+  const a = new THREE.Color(paint.hex);
+  const b = new THREE.Color(paint.hex2 ?? paint.hex);
+  const dark = isDarkPaint(paint);
+  const accent = geometry.groups[1];
+  const out = new Float32Array(pos.count * 3);
+  const c = new THREE.Color();
+  const w = box.max.x - box.min.x || 1;
+  const d = box.max.z - box.min.z || 1;
+  for (let i = 0; i < pos.count; i++) {
+    const t = ((pos.getX(i) - box.min.x) / w + (pos.getZ(i) - box.min.z) / d) / 2;
+    const k = THREE.MathUtils.smoothstep(t, 0.12, 0.88);
+    c.copy(a).lerp(b, k);
+    if (accent && i >= accent.start && i < accent.start + accent.count) {
+      if (dark) c.lerp(new THREE.Color(1, 1, 1), 0.06);
+      else c.multiplyScalar(0.82);
+    }
+    out[i * 3] = c.r;
+    out[i * 3 + 1] = c.g;
+    out[i * 3 + 2] = c.b;
+  }
+  geometry.setAttribute("color", new THREE.BufferAttribute(out, 3));
+}
+
 export interface LidObject {
   /** Lid in model space; place this group. */
   group: THREE.Group;
-  setColor(hex: string): void;
+  setPaint(paint: LidPaint): void;
   /** An engraved logo canvas (see engraveLogo, 33 × 12 mm), or null to clear. */
   setLogo(canvas: HTMLCanvasElement | null): void;
   dispose(): void;
 }
 
-/** The edge chamfer and thumb recess sit lower, so they read slightly darker. */
-function edgeHex(lidHex: string): string {
-  const c = new THREE.Color(lidHex);
-  return c.r + c.g + c.b < 0.25 ? shade(lidHex, 0.08) : shade(lidHex, -0.1);
-}
-
-export function createLid(model: LidModel, lidHex: string, logo: HTMLCanvasElement | null = null): LidObject {
+export function createLid(model: LidModel, paint: LidPaint, logo: HTMLCanvasElement | null = null): LidObject {
   const group = new THREE.Group();
-  const material = lidMaterial(lidHex);
-  const accentMat = lidMaterial(edgeHex(lidHex));
-  const body = new THREE.Mesh(model.geometry, [material, accentMat]);
+  const geometry = model.geometry.clone(); // own copy: vertex colors differ per lid
+  geometry.computeBoundingBox();
+  applyPaint(geometry, paint);
+  const material = lidMaterial();
+  const body = new THREE.Mesh(geometry, material);
   body.castShadow = true;
   body.receiveShadow = true;
   group.add(body);
 
-  const decalMat = new THREE.MeshPhysicalMaterial({
+  // The engraving is a translucent overlay (see engraveLogo), so it suits any color.
+  const decalMat = new THREE.MeshBasicMaterial({
     transparent: true,
-    alphaTest: 0.35,
-    roughness: 0.55,
-    envMapIntensity: 0.55,
+    depthWrite: false,
     polygonOffset: true,
     polygonOffsetFactor: -4,
   });
@@ -139,15 +166,12 @@ export function createLid(model: LidModel, lidHex: string, logo: HTMLCanvasEleme
 
   return {
     group,
-    setColor: (hex) => {
-      material.color.set(hex);
-      accentMat.color.set(edgeHex(hex));
-    },
+    setPaint: (p) => applyPaint(geometry, p),
     setLogo,
     dispose() {
       texture?.dispose();
+      geometry.dispose();
       material.dispose();
-      accentMat.dispose();
       decalMat.dispose();
       decal.geometry.dispose();
     },

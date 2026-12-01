@@ -65,7 +65,7 @@ export const FAQ: FaqItem[] = [
   {
     category: "Care & materials",
     q: "Which colors can I choose?",
-    a: "Each lid is printed in a single color — Onyx Black, Arctic White, Graphite Gray, Signal Red, Cobalt Blue or Sunburst Yellow — with your logo engraved into the top. Printed colors can vary slightly from your screen and between filament batches; your proof shows the closest match.",
+    a: "Each lid is printed in one filament with your logo engraved into the top. Choose a solid color (Onyx Black, Arctic White, Graphite Gray, Signal Red, Cobalt Blue or Sunburst Yellow) or a color-shift filament (Ember red + black, Nebula blue + purple, Aurora gold + green). Color-shift filaments blend as they print, so every lid comes out a little different. Printed colors can also vary slightly from your screen and between filament batches; your proof shows the closest match.",
   },
 ];
 

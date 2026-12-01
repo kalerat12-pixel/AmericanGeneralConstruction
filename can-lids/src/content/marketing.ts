@@ -28,9 +28,9 @@ export const TESTIMONIALS = [
 
 export const GALLERY = [
   { src: "/images/gallery-brewery.webp", alt: "Two dark green cans with black lids, each with a brewery logo engraved into the top", caption: "Brewery · Onyx Black" },
-  { src: "/images/gallery-events.webp", alt: "Three cream cans, two with white lids and one with a red lid, each with an events logo engraved", caption: "Wedding & events · Arctic White + Signal Red" },
+  { src: "/images/gallery-events.webp", alt: "Three cream cans with blue, red and blue-purple color-shift lids, each with an events logo engraved", caption: "Wedding & events · Cobalt, Signal Red, Nebula" },
   { src: "/images/gallery-gym.webp", alt: "Black can with a gray lid with a gym logo engraved into the top", caption: "Gym · Graphite Gray" },
-  { src: "/images/gallery-tradeshow.webp", alt: "Three loose lids in black, yellow and white, each with a trade show logo engraved", caption: "Trade show · three colors" },
+  { src: "/images/gallery-tradeshow.webp", alt: "Three loose lids in black, yellow and red-black color-shift filament, each with a trade show logo engraved", caption: "Trade show · Onyx, Sunburst, Ember" },
   { src: "/images/gallery-corporate.webp", alt: "Silver can with a blue lid with a corporate logo engraved into the top", caption: "Corporate gifting · Cobalt Blue" },
-  { src: "/images/gallery-cider.webp", alt: "Deep red can with a white lid with a cider logo engraved into the top", caption: "Cidery · Arctic White" },
+  { src: "/images/gallery-cider.webp", alt: "Deep red can with a gold-and-green color-shift lid with a cider logo engraved into the top", caption: "Cidery · Aurora (Gold + Green)" },
 ];

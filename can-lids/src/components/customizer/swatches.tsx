@@ -1,6 +1,6 @@
 "use client";
 
-import { FILAMENT_COLORS } from "@/config/colors";
+import { FILAMENT_COLORS, swatchBackground } from "@/config/colors";
 import { IconCheck } from "@/components/ui/icons";
 
 export function Swatches({
@@ -45,12 +45,12 @@ export function Swatches({
                 htmlFor={id}
                 title={disabled ? `${c.name} — ${disabledReason}` : c.name}
                 className="relative flex h-10 w-10 overflow-hidden sm:h-11 sm:w-11 cursor-pointer items-center justify-center rounded-full ring-1 ring-line-strong ring-offset-2 ring-offset-white transition peer-checked:ring-2 peer-checked:ring-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-accent peer-disabled:cursor-not-allowed peer-disabled:opacity-40"
-                style={{ background: c.hex }}
+                style={{ background: swatchBackground(c) }}
               >
                 <span className="sr-only">{c.name}{disabled ? ` (${disabledReason})` : ""}</span>
                 {disabled && <span aria-hidden className="absolute h-[2px] w-[130%] rotate-45 rounded bg-ink/60" />}
                 {value === c.id && (
-                  <IconCheck width={18} height={18} strokeWidth={2.5} style={{ color: isLight(c.hex) ? "#0E0F11" : "#fff" }} />
+                  <IconCheck width={18} height={18} strokeWidth={2.5} style={{ color: !c.secondHex && isLight(c.hex) ? "#0E0F11" : "#fff" }} className="drop-shadow-[0_1px_1px_rgb(0_0_0/0.4)]" />
                 )}
               </label>
             </div>
