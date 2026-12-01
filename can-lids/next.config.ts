@@ -15,6 +15,8 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   serverExternalPackages: ["@libsql/client", "libsql", "@prisma/adapter-libsql", "pg"],
   images: { formats: ["image/avif", "image/webp"] },
+  // Admins upload proof images (≤ 5 MB) through a server action.
+  experimental: { serverActions: { bodySizeLimit: "6mb" } },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

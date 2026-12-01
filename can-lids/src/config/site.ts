@@ -1,6 +1,6 @@
 /**
- * Brand and business details. "Lidmark" is a placeholder brand name —
- * change it here and it updates across the site, emails and metadata.
+ * Brand and business details — used across the site, emails and metadata.
+ * Items marked "placeholder" still need your real details.
  */
 export const SITE = {
   name: "Lidmark",

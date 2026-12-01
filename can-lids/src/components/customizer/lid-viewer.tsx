@@ -30,8 +30,11 @@ export function LidViewer({ lidHex, logoHex, logo, showCan = false, autoRotate =
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const apiRef = useRef<SceneApi | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  // Latest props, read once the async scene setup finishes.
   const latest = useRef({ lidHex, logoHex, logo, showCan });
-  latest.current = { lidHex, logoHex, logo, showCan };
+  useEffect(() => {
+    latest.current = { lidHex, logoHex, logo, showCan };
+  });
 
   useEffect(() => {
     let disposed = false;
@@ -140,13 +143,13 @@ export function LidViewer({ lidHex, logoHex, logo, showCan = false, autoRotate =
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => apiRef.current?.setColor(lidHex), [lidHex, status]);
-  useEffect(() => apiRef.current?.setLogoColor(logoHex), [logoHex, status]);
-  useEffect(() => apiRef.current?.setLogo(logo), [logo, status]);
-  useEffect(() => apiRef.current?.setShowCan(showCan), [showCan, status]);
+  useEffect(() => { apiRef.current?.setColor(lidHex); }, [lidHex, status]);
+  useEffect(() => { apiRef.current?.setLogoColor(logoHex); }, [logoHex, status]);
+  useEffect(() => { apiRef.current?.setLogo(logo); }, [logo, status]);
+  useEffect(() => { apiRef.current?.setShowCan(showCan); }, [showCan, status]);
 
   return (
-    <div ref={wrapRef} className={`relative ${className}`}>
+    <div ref={wrapRef} className={/\b(absolute|fixed)\b/.test(className) ? className : `relative ${className}`}>
       <canvas
         ref={canvasRef}
         className="absolute inset-0 h-full w-full cursor-grab touch-none active:cursor-grabbing"

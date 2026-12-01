@@ -22,7 +22,7 @@ export async function sendEmail(msg: EmailMessage): Promise<{ ok: boolean; id?: 
 
   if (!key) {
     try {
-      const dir = resolve(process.env.LOCAL_STORAGE_DIR || "./storage", "outbox");
+      const dir = resolve(/* turbopackIgnore: true */ process.env.LOCAL_STORAGE_DIR || "./storage", "outbox");
       await mkdir(dir, { recursive: true });
       const stamp = new Date().toISOString().replace(/[:.]/g, "-");
       const slug = msg.subject.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 60);

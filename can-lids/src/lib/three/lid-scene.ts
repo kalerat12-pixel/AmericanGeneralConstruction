@@ -133,8 +133,12 @@ export function createLid(model: LidModel, lidHex: string, logoHex: string, logo
 
   return {
     group,
-    setColor: (hex) => material.color.set(hex),
-    setLogoColor: (hex) => accentMat.color.set(hex),
+    setColor: (hex) => {
+      material.color.set(hex);
+    },
+    setLogoColor: (hex) => {
+      accentMat.color.set(hex);
+    },
     setLogo,
     dispose() {
       texture?.dispose();
@@ -223,7 +227,7 @@ export function createStage(
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
 
   const scene = new THREE.Scene();
   if (opts.background) scene.background = new THREE.Color(opts.background);

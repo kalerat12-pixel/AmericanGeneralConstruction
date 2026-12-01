@@ -35,14 +35,14 @@ export function HeroVisual() {
         <LidViewer lidHex="#17181B" logoHex="#D02A1E" logo={logo} className="absolute inset-0" />
       )}
       <div className="absolute right-4 bottom-4 left-4 flex items-end justify-between gap-3">
-        <div className="rounded-2xl bg-white/90 px-4 py-3 text-sm shadow-card ring-1 ring-line backdrop-blur">
+        <div className="hidden rounded-2xl bg-white/90 px-4 py-3 text-sm shadow-card ring-1 ring-line backdrop-blur sm:block">
           <p className="font-semibold">Onyx lid · Signal Red logo</p>
           <p className="text-muted">Sample brand shown</p>
         </div>
         <button
           type="button"
           onClick={mode === "photo" ? open3d : () => setMode("photo")}
-          className="inline-flex h-11 items-center gap-2 rounded-full bg-ink px-4 text-sm font-semibold text-white shadow-lift transition hover:bg-ink-2"
+          className="ml-auto inline-flex h-11 items-center gap-2 rounded-full bg-ink px-4 whitespace-nowrap text-sm font-semibold text-white shadow-lift transition hover:bg-ink-2"
           aria-pressed={mode === "3d"}
         >
           <IconCube width={18} height={18} />
