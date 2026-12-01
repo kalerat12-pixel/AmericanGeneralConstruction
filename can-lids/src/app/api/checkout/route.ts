@@ -63,7 +63,8 @@ export async function POST(request: Request) {
       phone: input.phone,
       notes: input.notes,
       lidColor: input.lidColor,
-      logoColor: input.logoColor,
+      // Single-color lids: the logo is engraved, so it is the lid color.
+      logoColor: input.lidColor,
       logoMode: input.logoMode,
       logoThreshold: input.logoThreshold,
       logoScale: input.logoScale,
@@ -94,7 +95,6 @@ export async function POST(request: Request) {
   }
 
   const lid = getColor(input.lidColor)?.name ?? input.lidColor;
-  const logo = getColor(input.logoColor)?.name ?? input.logoColor;
   const params: Stripe.Checkout.SessionCreateParams = {
     mode: "payment",
     client_reference_id: order.id,
@@ -109,7 +109,7 @@ export async function POST(request: Request) {
           unit_amount: totals.unitCents,
           product_data: {
             name: `Custom logo can lid${totals.tier.discountPercent ? ` (${totals.tier.discountPercent}% volume discount)` : ""}`,
-            description: `${lid} lid with ${logo} logo. Printed after you approve your digital proof.`,
+            description: `${lid} lid with your logo engraved. Printed after you approve your digital proof.`,
           },
         },
       },

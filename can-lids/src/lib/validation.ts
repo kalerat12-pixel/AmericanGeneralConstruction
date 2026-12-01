@@ -20,7 +20,6 @@ export const checkoutSchema = z
       .min(MIN_QUANTITY, `The minimum order is ${MIN_QUANTITY} lid.`)
       .max(MAX_QUANTITY, `For more than ${MAX_QUANTITY} lids, please contact us for a quote.`),
     lidColor: z.enum(colorIds, { message: "Choose a lid color." }),
-    logoColor: z.enum(colorIds, { message: "Choose a logo color." }),
     logoMode: z.enum(["shape", "dark", "light"]).default("shape"),
     logoThreshold: z.coerce.number().int().min(0).max(255).default(128),
     logoScale: z.coerce.number().int().min(50).max(100).default(100),
@@ -40,10 +39,6 @@ export const checkoutSchema = z
       .optional(),
     /** Honeypot — real people never fill this in. */
     website: z.string().max(0).optional(),
-  })
-  .refine((d) => d.lidColor !== d.logoColor, {
-    message: "Pick a logo color that differs from the lid color.",
-    path: ["logoColor"],
   });
 
 export type CheckoutInput = z.infer<typeof checkoutSchema>;

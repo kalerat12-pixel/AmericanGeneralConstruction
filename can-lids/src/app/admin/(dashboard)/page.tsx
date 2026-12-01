@@ -52,7 +52,7 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
       <div className="mt-6 overflow-x-auto rounded-2xl bg-white ring-1 ring-line">
         <table className="w-full min-w-[820px] text-left text-sm">
           <thead className="border-b border-line bg-sand-2 text-xs tracking-wide text-muted uppercase">
-            <tr><th className="px-4 py-3 font-semibold">Order</th><th className="px-4 py-3 font-semibold">Customer</th><th className="px-4 py-3 font-semibold">Qty</th><th className="px-4 py-3 font-semibold">Colors</th><th className="px-4 py-3 font-semibold">Total</th><th className="px-4 py-3 font-semibold">Status</th><th className="px-4 py-3 font-semibold">Placed</th></tr>
+            <tr><th className="px-4 py-3 font-semibold">Order</th><th className="px-4 py-3 font-semibold">Customer</th><th className="px-4 py-3 font-semibold">Qty</th><th className="px-4 py-3 font-semibold">Color</th><th className="px-4 py-3 font-semibold">Total</th><th className="px-4 py-3 font-semibold">Status</th><th className="px-4 py-3 font-semibold">Placed</th></tr>
           </thead>
           <tbody className="divide-y divide-line">
             {orders.length === 0 && <tr><td colSpan={7} className="px-4 py-12 text-center text-muted">No orders here yet.</td></tr>}
@@ -61,7 +61,7 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
                 <td className="px-4 py-3"><Link href={`/admin/orders/${o.id}`} className="font-semibold underline-offset-4 hover:underline">#{o.orderNumber}</Link>{o.changeRequest && <span className="ml-2 rounded bg-warn-soft px-1.5 py-0.5 text-[11px] font-semibold text-warn">changes requested</span>}</td>
                 <td className="px-4 py-3"><span className="block font-medium">{o.businessName}</span><span className="text-muted">{o.email}</span></td>
                 <td className="px-4 py-3">{o.quantity}</td>
-                <td className="px-4 py-3"><span className="inline-flex items-center gap-1.5"><span className="h-4 w-4 rounded-full ring-1 ring-line" style={{ background: getColor(o.lidColor)?.hex }} /><span className="h-4 w-4 rounded-full ring-1 ring-line" style={{ background: getColor(o.logoColor)?.hex }} /></span></td>
+                <td className="px-4 py-3"><span className="inline-flex items-center gap-1.5"><span className="h-4 w-4 rounded-full ring-1 ring-line" style={{ background: getColor(o.lidColor)?.hex }} />{getColor(o.lidColor)?.name}</span></td>
                 <td className="px-4 py-3">{money(o.totalCents)}</td>
                 <td className="px-4 py-3"><StatusBadge status={o.status} /></td>
                 <td className="px-4 py-3 text-muted">{formatDateTime(o.createdAt)}</td>

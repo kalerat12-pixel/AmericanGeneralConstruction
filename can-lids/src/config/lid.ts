@@ -16,7 +16,7 @@ export const LID = {
   canAxisStl: [14.88, 0] as [number, number],
   /** STL z of the underside plane that rests on top of the can seam. */
   seatZ: 2,
-  /** Top-face features shallower than this print in the logo color (edge chamfer, thumb recess). */
+  /** Top-face features shallower than this (edge chamfer, thumb recess) are shaded slightly in previews. */
   accentDepthMm: 0.61,
 };
 

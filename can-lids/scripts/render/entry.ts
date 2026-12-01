@@ -1,7 +1,7 @@
 // Bundled by scripts/render-images.mjs and run inside headless Chromium.
 import * as THREE from "three";
 import { createCan, createLid, createStage, loadLidModel, seatLidOnCan, type LidModel } from "../../src/lib/three/lid-scene";
-import { buildLogoMask, loadImage, suggestSettings, tintMask } from "../../src/lib/logo";
+import { buildLogoMask, engraveLogo, loadImage, suggestSettings } from "../../src/lib/logo";
 
 interface CanSpec {
   x: number;
@@ -9,7 +9,8 @@ interface CanSpec {
   rotY?: number;
   body: string;
   lid: string;
-  logoColor: string;
+  /** Unused (lids are one color; the logo is engraved). Kept so old shot lists still parse. */
+  logoColor?: string;
   logo: string;
   /** Render a loose lid lying on the ground instead of a can. */
   looseLid?: boolean;
@@ -28,10 +29,10 @@ interface Shot {
 
 let model: LidModel | null = null;
 
-async function logoCanvas(url: string, color: string) {
+async function logoCanvas(url: string, lidHex: string) {
   const img = await loadImage(url);
   const mask = buildLogoMask(img, suggestSettings(img), 30);
-  return tintMask(mask.canvas, color);
+  return engraveLogo(mask.canvas, lidHex);
 }
 
 async function renderShot(shot: Shot): Promise<string> {
@@ -41,7 +42,7 @@ async function renderShot(shot: Shot): Promise<string> {
   stage.resize(shot.width, shot.height);
 
   for (const c of shot.cans) {
-    const lid = createLid(model, c.lid, c.logoColor, await logoCanvas(c.logo, c.logoColor));
+    const lid = createLid(model, c.lid, await logoCanvas(c.logo, c.lid));
     if (c.looseLid) {
       lid.group.position.set(c.x, 0, c.z);
       lid.group.rotation.set(c.tilt ?? 0, c.rotY ?? 0, 0);

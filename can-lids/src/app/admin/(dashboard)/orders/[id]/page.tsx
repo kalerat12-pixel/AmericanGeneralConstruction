@@ -22,7 +22,6 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
   const card = "rounded-2xl bg-white p-6 ring-1 ring-line";
   const track = trackingUrl(order.carrier, order.trackingNumber);
   const lid = getColor(order.lidColor);
-  const logo = getColor(order.logoColor);
 
   return (
     <>
@@ -64,8 +63,8 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
               </figure>
             </div>
             <dl className="mt-6 grid grid-cols-2 gap-y-2 text-sm sm:grid-cols-4">
-              <dt className="text-muted">Lid</dt><dd className="flex items-center gap-1.5"><span className="h-3.5 w-3.5 rounded-full ring-1 ring-line" style={{ background: lid?.hex }} />{lid?.name}</dd>
-              <dt className="text-muted">Logo</dt><dd className="flex items-center gap-1.5"><span className="h-3.5 w-3.5 rounded-full ring-1 ring-line" style={{ background: logo?.hex }} />{logo?.name}</dd>
+              <dt className="text-muted">Color</dt><dd className="flex items-center gap-1.5"><span className="h-3.5 w-3.5 rounded-full ring-1 ring-line" style={{ background: lid?.hex }} />{lid?.name}</dd>
+              <dt className="text-muted">Logo</dt><dd>Engraved</dd>
               <dt className="text-muted">Engrave</dt><dd>{order.logoMode === "shape" ? "Whole shape" : `${order.logoMode} parts (${order.logoThreshold})`}</dd>
               <dt className="text-muted">Size</dt><dd>{order.logoScale}% of area</dd>
             </dl>

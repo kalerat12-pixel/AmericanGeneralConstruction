@@ -4,7 +4,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { IconCheck } from "@/components/ui/icons";
 
 const included = [
-  "Your logo inlaid in a second color",
+  "Your logo engraved into the top",
   "Free digital proof & revisions",
   "Fits 12 oz and 16 oz cans",
 ];

@@ -1,11 +1,17 @@
 /**
- * The six PETG filament colors offered for the lid body and the logo.
- * `hex` drives the 2D/3D previews; keep it close to the real filament.
+ * The PETG filament colors offered for the lid. Each lid is printed in ONE
+ * color and the customer's logo is engraved into the top.
+ *
+ * `hex` drives the on-screen previews — keep it close to how the filament
+ * actually prints. If a color prints noticeably different from its spool or
+ * from the screen, add a `printNote`; it's shown to customers when they pick it.
  */
 export interface FilamentColor {
   id: string;
   name: string;
   hex: string;
+  /** Optional customer-facing note, e.g. "Prints a little darker than shown." */
+  printNote?: string;
 }
 
 export const FILAMENT_COLORS: readonly FilamentColor[] = [
@@ -18,7 +24,10 @@ export const FILAMENT_COLORS: readonly FilamentColor[] = [
 ] as const;
 
 export const DEFAULT_LID_COLOR = "onyx";
-export const DEFAULT_LOGO_COLOR = "signal";
+
+/** Shown under the color picker and on the proof page. */
+export const COLOR_VARIATION_NOTE =
+  "Printed colors can vary slightly from your screen and between filament batches. Your proof shows the closest match.";
 
 export function getColor(id: string): FilamentColor | undefined {
   return FILAMENT_COLORS.find((c) => c.id === id);

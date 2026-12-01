@@ -65,8 +65,8 @@ function summaryTable(order: Order): string {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;border-top:1px solid ${LINE};border-bottom:1px solid ${LINE};margin:8px 0 16px 0;padding:8px 0;">
 ${row("Order", `#${order.orderNumber}`)}
 ${row("Quantity", `${order.quantity} lid${order.quantity === 1 ? "" : "s"} × ${money(Math.round(order.subtotalCents / order.quantity))}`)}
-${row("Lid color", getColor(order.lidColor)?.name ?? order.lidColor)}
-${row("Logo color", getColor(order.logoColor)?.name ?? order.logoColor)}
+${row("Color", getColor(order.lidColor)?.name ?? order.lidColor)}
+${row("Logo", "Engraved")}
 ${row("Subtotal", money(order.subtotalCents))}
 ${row("Shipping", order.shippingCents === 0 ? "Free" : money(order.shippingCents))}
 <tr><td style="padding:8px 0 4px 0;font-weight:700;">Total paid</td><td style="padding:8px 0 4px 0;text-align:right;font-weight:700;">${esc(money(order.totalCents))}</td></tr>

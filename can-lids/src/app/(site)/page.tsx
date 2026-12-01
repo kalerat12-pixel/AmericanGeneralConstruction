@@ -19,7 +19,7 @@ import { SITE } from "@/config/site";
 const lowestPerLid = Math.min(...TIERS.map(tierUnitCents));
 
 const steps = [
-  { icon: IconUpload, title: "Upload your logo", text: "Drop in a PNG, JPG or SVG, pick your lid and logo colors, and see it live in 2D and 3D." },
+  { icon: IconUpload, title: "Upload your logo", text: "Drop in a PNG, JPG or SVG, pick a color, and see your logo engraved on the lid in 2D and 3D." },
   { icon: IconProof, title: "Approve your proof", text: "Within 1 business day we email a digital proof. Nothing prints until you click approve." },
   { icon: IconTruck, title: "We print & ship", text: `Your lids are printed in ${TURNAROUND_DAYS.min}–${TURNAROUND_DAYS.max} business days and shipped with tracking.` },
 ];
@@ -34,7 +34,7 @@ const useCases = [
 
 const specs = [
   { icon: IconRuler, title: "Fits 12 & 16 oz cans", text: "Clips onto the standard 202 can end — soda, beer and tall energy-drink cans." },
-  { icon: IconLayers, title: "Two-color inlay", text: "Your logo is inlaid 0.6 mm deep in a second color, with matching edge trim and thumb tab." },
+  { icon: IconLayers, title: "Engraved logo", text: "Your logo is engraved about 0.6 mm deep into the top — it can't peel, scratch off or fade." },
   { icon: IconCheck, title: "Tough PETG", text: "Impact- and heat-resistant, reusable, and doesn't peel or fade like a sticker." },
   { icon: IconDrop, title: "Hand-wash care", text: "Rinse in warm soapy water. Not dishwasher-safe." },
 ];
@@ -117,7 +117,7 @@ export default function HomePage() {
       <section aria-labelledby="product-title" className="py-20 sm:py-28">
         <Container className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
           <div className="reveal relative aspect-square overflow-hidden rounded-[2rem] bg-sand">
-            <Image src="/images/lid-closeup.webp" alt="Close-up of a black lid clipped onto a can, with a red sample brewery logo, red edge trim and red thumb tab" fill sizes="(min-width: 1024px) 560px, 100vw" className="object-cover" />
+            <Image src="/images/lid-closeup.webp" alt="Close-up of a black lid clipped onto a can, with a sample brewery logo engraved into the top" fill sizes="(min-width: 1024px) 560px, 100vw" className="object-cover" />
           </div>
           <div>
             <SectionHeader id="product-title" eyebrow="The lid" title="Small part. Big brand moment." lede={`A ${SITE.logoArea.widthMm} × ${SITE.logoArea.heightMm} mm logo strip, right where every sip starts. It clips over the opening, keeps drinks covered, and has a keyring hole so people take it with them.`} />
@@ -166,7 +166,7 @@ export default function HomePage() {
       <section id="gallery" aria-labelledby="gallery-title" className="border-t border-line bg-white py-20 sm:py-28">
         <Container>
           <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
-            <SectionHeader id="gallery-title" eyebrow="Gallery" title="Six colors. Endless combos." lede="Sample brands shown — your logo goes here." />
+            <SectionHeader id="gallery-title" eyebrow="Gallery" title="Six colors. Your logo, engraved." lede="Sample brands shown — your logo goes here." />
             <ButtonLink href="/design" variant="secondary">Try your logo <IconArrowRight width={16} height={16} /></ButtonLink>
           </div>
           <ul className="mt-12 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">

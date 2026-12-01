@@ -4,9 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 export interface LidViewerProps {
   lidHex: string;
-  /** Logo color — also used for the lid's edge and thumb recess. */
-  logoHex: string;
-  /** Tinted logo canvas (33 × 12 mm). */
+  /** Engraved logo canvas (see engraveLogo, 33 × 12 mm). */
   logo: HTMLCanvasElement | null;
   showCan?: boolean;
   autoRotate?: boolean;
@@ -16,7 +14,6 @@ export interface LidViewerProps {
 
 type SceneApi = {
   setColor(hex: string): void;
-  setLogoColor(hex: string): void;
   setLogo(c: HTMLCanvasElement | null): void;
   setShowCan(v: boolean): void;
 };
@@ -25,15 +22,15 @@ type SceneApi = {
  * Interactive 3D lid (drag to rotate, scroll/pinch to zoom). three.js and the
  * STL are only downloaded when this component mounts.
  */
-export function LidViewer({ lidHex, logoHex, logo, showCan = false, autoRotate = true, className = "", label }: LidViewerProps) {
+export function LidViewer({ lidHex, logo, showCan = false, autoRotate = true, className = "", label }: LidViewerProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const apiRef = useRef<SceneApi | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   // Latest props, read once the async scene setup finishes.
-  const latest = useRef({ lidHex, logoHex, logo, showCan });
+  const latest = useRef({ lidHex, logo, showCan });
   useEffect(() => {
-    latest.current = { lidHex, logoHex, logo, showCan };
+    latest.current = { lidHex, logo, showCan };
   });
 
   useEffect(() => {
@@ -54,7 +51,7 @@ export function LidViewer({ lidHex, logoHex, logo, showCan = false, autoRotate =
         if (disposed) return;
         const stage = lib.createStage(canvas, { background: null });
         stage.ground.position.y = 0;
-        const lid = lib.createLid(model, latest.current.lidHex, latest.current.logoHex, latest.current.logo);
+        const lid = lib.createLid(model, latest.current.lidHex, latest.current.logo);
         const can = lib.createCan("#22262d");
         can.visible = false;
         stage.scene.add(can);
@@ -115,7 +112,6 @@ export function LidViewer({ lidHex, logoHex, logo, showCan = false, autoRotate =
 
         apiRef.current = {
           setColor: (hex) => lid.setColor(hex),
-          setLogoColor: (hex) => lid.setLogoColor(hex),
           setLogo: (c) => lid.setLogo(c),
           setShowCan: (v) => frame(v),
         };
@@ -144,7 +140,6 @@ export function LidViewer({ lidHex, logoHex, logo, showCan = false, autoRotate =
   }, []);
 
   useEffect(() => { apiRef.current?.setColor(lidHex); }, [lidHex, status]);
-  useEffect(() => { apiRef.current?.setLogoColor(logoHex); }, [logoHex, status]);
   useEffect(() => { apiRef.current?.setLogo(logo); }, [logo, status]);
   useEffect(() => { apiRef.current?.setShowCan(showCan); }, [showCan, status]);
 

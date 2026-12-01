@@ -7,12 +7,13 @@ import * as THREE from "three";
 import { STLLoader } from "three/addons/loaders/STLLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { LID } from "../../config/lid";
+import { shade } from "../logo";
 
 /** Height of the top of a 12 oz can's double seam. */
 export const CAN_SEAM_TOP = 122.2;
 
 export interface LidModel {
-  /** Two groups: 0 = lid body (lid color), 1 = edge chamfer + thumb recess (logo color). */
+  /** Two groups: 0 = lid body, 1 = edge chamfer + thumb recess (same color, slightly shaded). */
   geometry: THREE.BufferGeometry;
   /** Y of the flat top face. */
   topY: number;
@@ -85,16 +86,21 @@ export interface LidObject {
   /** Lid in model space; place this group. */
   group: THREE.Group;
   setColor(hex: string): void;
-  setLogoColor(hex: string): void;
-  /** A tinted logo canvas (33 × 12 mm), or null to clear. */
+  /** An engraved logo canvas (see engraveLogo, 33 × 12 mm), or null to clear. */
   setLogo(canvas: HTMLCanvasElement | null): void;
   dispose(): void;
 }
 
-export function createLid(model: LidModel, lidHex: string, logoHex: string, logo: HTMLCanvasElement | null = null): LidObject {
+/** The edge chamfer and thumb recess sit lower, so they read slightly darker. */
+function edgeHex(lidHex: string): string {
+  const c = new THREE.Color(lidHex);
+  return c.r + c.g + c.b < 0.25 ? shade(lidHex, 0.08) : shade(lidHex, -0.1);
+}
+
+export function createLid(model: LidModel, lidHex: string, logo: HTMLCanvasElement | null = null): LidObject {
   const group = new THREE.Group();
   const material = lidMaterial(lidHex);
-  const accentMat = lidMaterial(logoHex);
+  const accentMat = lidMaterial(edgeHex(lidHex));
   const body = new THREE.Mesh(model.geometry, [material, accentMat]);
   body.castShadow = true;
   body.receiveShadow = true;
@@ -135,9 +141,7 @@ export function createLid(model: LidModel, lidHex: string, logoHex: string, logo
     group,
     setColor: (hex) => {
       material.color.set(hex);
-    },
-    setLogoColor: (hex) => {
-      accentMat.color.set(hex);
+      accentMat.color.set(edgeHex(hex));
     },
     setLogo,
     dispose() {

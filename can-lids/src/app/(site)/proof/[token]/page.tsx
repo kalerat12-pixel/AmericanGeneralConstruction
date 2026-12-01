@@ -3,7 +3,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { signedFileUrl } from "@/lib/signing";
-import { getColor } from "@/config/colors";
+import { COLOR_VARIATION_NOTE, getColor } from "@/config/colors";
 import { TURNAROUND_DAYS } from "@/config/pricing";
 import { statusLabel } from "@/lib/order-status";
 import { Container } from "@/components/ui/layout";
@@ -36,18 +36,19 @@ export default async function ProofPage({ params }: { params: Promise<{ token: s
       <div className="mt-10 grid gap-10 lg:grid-cols-[1.1fr_1fr]">
         <div className="relative aspect-square overflow-hidden rounded-[2rem] bg-sand ring-1 ring-line">
           {img ? (
-            <Image src={img} alt={`Proof: ${getColor(order.lidColor)?.name} lid with your logo in ${getColor(order.logoColor)?.name}`} fill unoptimized className="object-contain p-4" />
+            <Image src={img} alt={`Proof: ${getColor(order.lidColor)?.name} lid with your logo engraved into the top`} fill unoptimized className="object-contain p-4" />
           ) : (
             <p className="grid h-full place-items-center text-muted">Your proof is being prepared.</p>
           )}
         </div>
         <div className="space-y-6">
           <dl className="grid grid-cols-2 gap-y-3 rounded-3xl bg-white p-6 text-[15px] ring-1 ring-line">
-            <dt className="text-muted">Lid color</dt><dd className="text-right font-medium">{getColor(order.lidColor)?.name}</dd>
-            <dt className="text-muted">Logo color</dt><dd className="text-right font-medium">{getColor(order.logoColor)?.name}</dd>
+            <dt className="text-muted">Color</dt><dd className="text-right font-medium">{getColor(order.lidColor)?.name}</dd>
+            <dt className="text-muted">Logo</dt><dd className="text-right font-medium">Engraved</dd>
             <dt className="text-muted">Quantity</dt><dd className="text-right font-medium">{order.quantity} lids</dd>
             <dt className="text-muted">Print area</dt><dd className="text-right font-medium">33 × 12 mm</dd>
           </dl>
+          <p className="px-1 text-[13px] text-muted">{COLOR_VARIATION_NOTE}</p>
           {order.proofMessage && (
             <div className="rounded-3xl bg-sand-2 p-6 ring-1 ring-line">
               <p className="text-sm font-semibold">Note from our team</p>

@@ -12,7 +12,7 @@ export const TESTIMONIALS = [
   },
   {
     quote:
-      "The proof made it easy. Our logo came out crisp in red on black, and the lids clip on tighter than I expected.",
+      "The proof made it easy. Our logo came out crisp and clean in the engraving, and the lids clip on tighter than I expected.",
     name: "Placeholder Name",
     role: "Events lead, sample agency",
     initials: "PN",
@@ -27,10 +27,10 @@ export const TESTIMONIALS = [
 ];
 
 export const GALLERY = [
-  { src: "/images/gallery-brewery.webp", alt: "Two dark green cans with black lids engraved with a yellow brewery logo", caption: "Brewery · Onyx + Sunburst" },
-  { src: "/images/gallery-events.webp", alt: "Three cream cans, two with white lids and red logos and one with a red lid and white logo", caption: "Wedding & events · Arctic + Signal" },
-  { src: "/images/gallery-gym.webp", alt: "Black can with a gray lid engraved with a white gym logo", caption: "Gym · Graphite + Arctic" },
-  { src: "/images/gallery-tradeshow.webp", alt: "Three loose lids in black, yellow and white, each engraved with a trade show logo", caption: "Trade show · three colorways" },
-  { src: "/images/gallery-corporate.webp", alt: "Silver can with a blue lid engraved with a white corporate logo", caption: "Corporate gifting · Cobalt + Arctic" },
-  { src: "/images/gallery-cider.webp", alt: "Deep red can with a white lid engraved with a red cider logo", caption: "Cidery · Arctic + Signal" },
+  { src: "/images/gallery-brewery.webp", alt: "Two dark green cans with black lids, each with a brewery logo engraved into the top", caption: "Brewery · Onyx Black" },
+  { src: "/images/gallery-events.webp", alt: "Three cream cans, two with white lids and one with a red lid, each with an events logo engraved", caption: "Wedding & events · Arctic White + Signal Red" },
+  { src: "/images/gallery-gym.webp", alt: "Black can with a gray lid with a gym logo engraved into the top", caption: "Gym · Graphite Gray" },
+  { src: "/images/gallery-tradeshow.webp", alt: "Three loose lids in black, yellow and white, each with a trade show logo engraved", caption: "Trade show · three colors" },
+  { src: "/images/gallery-corporate.webp", alt: "Silver can with a blue lid with a corporate logo engraved into the top", caption: "Corporate gifting · Cobalt Blue" },
+  { src: "/images/gallery-cider.webp", alt: "Deep red can with a white lid with a cider logo engraved into the top", caption: "Cidery · Arctic White" },
 ];

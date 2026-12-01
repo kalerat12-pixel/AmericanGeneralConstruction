@@ -1,7 +1,7 @@
 /**
  * Browser-side logo processing. Turns any uploaded logo (PNG/JPG/SVG) into a
- * single-color "engraving mask" sized to the 33 × 12 mm print area — exactly
- * what a two-color print can reproduce.
+ * single-color "engraving mask" sized to the 33 × 12 mm logo area — the shape
+ * that gets engraved into the top of the lid.
  */
 import { LID_SHAPE } from "@/config/lid";
 
@@ -156,6 +156,50 @@ export function tintMask(mask: HTMLCanvasElement, hex: string): HTMLCanvasElemen
   return c;
 }
 
+/**
+ * Renders a logo mask as an engraving in the lid's own color: a slightly
+ * darker (or, on very dark lids, lighter) recess with a shadowed top edge and
+ * a faint highlight on the bottom edge, so it reads as cut into the surface.
+ */
+export function engraveLogo(mask: HTMLCanvasElement, lidHex: string): HTMLCanvasElement {
+  const w = mask.width;
+  const h = mask.height;
+  const d = Math.max(1, Math.round(h / 60)); // edge thickness (~0.2 mm)
+  const dark = luminanceOfHex(lidHex) < 0.12;
+  const floor = dark ? shade(lidHex, 0.16) : shade(lidHex, -0.3);
+  const shadow = dark ? shade(lidHex, -0.6) : shade(lidHex, -0.58);
+  const highlight = dark ? shade(lidHex, 0.32) : shade(lidHex, 0.35);
+
+  const out = document.createElement("canvas");
+  out.width = w;
+  out.height = h;
+  const ctx = out.getContext("2d")!;
+  ctx.drawImage(tintMask(mask, floor), 0, 0);
+
+  const band = (color: string, dy: number) => {
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    const b = c.getContext("2d")!;
+    b.drawImage(tintMask(mask, color), 0, 0);
+    b.globalCompositeOperation = "destination-out";
+    b.drawImage(mask, 0, dy); // remove the part covered by the shifted mask → edge band
+    ctx.drawImage(c, 0, 0);
+  };
+  band(shadow, d * 2); // shadow along top edges of the recess
+  band(highlight, -d); // light catching the bottom edges
+  return out;
+}
+
+function luminanceOfHex(hex: string): number {
+  const n = parseInt(hex.slice(1), 16);
+  const lin = (v: number) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
+}
+
 // --- Color helpers ---------------------------------------------------------
 
 export function shade(hex: string, amount: number): string {
@@ -168,14 +212,14 @@ export function shade(hex: string, amount: number): string {
 
 /**
  * Draws the lid seen from above (keyring tab pointing away/up) using the real
- * outline traced from the STL: lid color face, logo-color edge and thumb
- * recess, and the logo in the 33 × 12 mm print area.
+ * outline traced from the STL, all in one color: the flat face, the slightly
+ * shadowed edge chamfer and thumb recess, and the engraved logo (pass the
+ * result of engraveLogo) in the 33 × 12 mm logo area.
  */
 export function drawLidTop(
   ctx: CanvasRenderingContext2D,
   size: number,
   lidHex: string,
-  logoHex: string,
   logo: HTMLCanvasElement | null,
   opts: { guides?: boolean; background?: string } = {},
 ) {
@@ -200,12 +244,13 @@ export function drawLidTop(
   ctx.shadowColor = "rgba(14,15,17,0.25)";
   ctx.shadowBlur = size * 0.04;
   ctx.shadowOffsetY = size * 0.02;
-  ctx.fillStyle = logoHex;
+  const edgeHex = luminanceOfHex(lidHex) < 0.12 ? shade(lidHex, 0.12) : shade(lidHex, -0.16);
+  ctx.fillStyle = edgeHex;
   ctx.fill(outline, "evenodd");
   ctx.restore();
 
-  // Edge chamfer + thumb recess in the logo color, with gentle shading
-  ctx.fillStyle = logoHex;
+  // Edge chamfer + thumb recess: same filament, shaded because they sit lower
+  ctx.fillStyle = edgeHex;
   ctx.fill(outline, "evenodd");
   ctx.save();
   ctx.clip(outline, "evenodd");
@@ -235,11 +280,6 @@ export function drawLidTop(
   }
 
   if (L && logo) {
-    ctx.save();
-    ctx.globalAlpha = 0.4;
-    ctx.filter = "brightness(0)";
-    ctx.drawImage(logo, L.x, L.y - 0.08, L.w, L.h);
-    ctx.restore();
     ctx.drawImage(logo, L.x, L.y, L.w, L.h);
   }
 

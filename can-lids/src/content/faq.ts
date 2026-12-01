@@ -20,7 +20,7 @@ export const FAQ: FaqItem[] = [
   {
     category: "Ordering",
     q: "What logo file should I upload?",
-    a: "PNG, JPG or SVG up to 10 MB. Vector (SVG) or a high-resolution PNG with a transparent background gives the crispest result. The print area is about 33 × 12 mm, so wide, landscape-shaped logos work best. Very fine details (under ~0.4 mm) and tiny text may be simplified.",
+    a: "PNG, JPG or SVG up to 10 MB. Vector (SVG) or a high-resolution PNG with a transparent background gives the crispest result. The print area is about 33 × 12 mm, so wide, landscape-shaped logos work best. Your logo is engraved in a single depth, so it works best as a solid shape — fine details (under ~0.4 mm) and tiny text may be simplified.",
   },
   {
     category: "Ordering",
@@ -55,7 +55,7 @@ export const FAQ: FaqItem[] = [
   {
     category: "Care & materials",
     q: "What are the lids made of?",
-    a: "PETG — a tough, food-contact-grade-capable plastic that's more heat- and impact-resistant than standard PLA. Your logo is inlaid 0.6 mm deep in a second color of the same material — along with the edge trim and thumb tab — and fused into the top of the lid, so it won't peel or rub off.",
+    a: "PETG — a tough, food-contact-grade-capable plastic that's more heat- and impact-resistant than standard PLA. Each lid is printed in one color, and your logo is engraved about 0.6 mm deep into the top as part of the print — so it can't peel, scratch off or fade.",
   },
   {
     category: "Care & materials",
@@ -65,7 +65,7 @@ export const FAQ: FaqItem[] = [
   {
     category: "Care & materials",
     q: "Which colors can I choose?",
-    a: "Six stock filament colors for both the lid and the logo: Onyx Black, Arctic White, Graphite Gray, Signal Red, Cobalt Blue and Sunburst Yellow. Pick any two different colors. Colors on screen are approximate.",
+    a: "Each lid is printed in a single color — Onyx Black, Arctic White, Graphite Gray, Signal Red, Cobalt Blue or Sunburst Yellow — with your logo engraved into the top. Printed colors can vary slightly from your screen and between filament batches; your proof shows the closest match.",
   },
 ];
 

@@ -127,7 +127,7 @@ const shots = {
     overlay: {
       eyebrow: "Lidmark",
       title: "Your logo on\nevery can.",
-      subtitle: "Custom 3D-printed lids for 12 & 16 oz cans.\nBulk packs from $2.75 per lid.",
+      subtitle: "Custom 3D-printed lids for 12 & 16 oz cans.\nYour logo engraved. From $3 per lid in bulk.",
     },
   },
 };

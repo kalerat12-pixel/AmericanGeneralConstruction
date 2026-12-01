@@ -11,12 +11,11 @@ export interface LidPreviewHandle {
 /** Top-down 2D preview of the lid with the engraved logo. */
 export const LidPreview2D = forwardRef<LidPreviewHandle, {
   lidHex: string;
-  logoHex: string;
   logo: HTMLCanvasElement | null;
   guides?: boolean;
   className?: string;
   label: string;
-}>(function LidPreview2D({ lidHex, logoHex, logo, guides = false, className = "", label }, ref) {
+}>(function LidPreview2D({ lidHex, logo, guides = false, className = "", label }, ref) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -27,27 +26,27 @@ export const LidPreview2D = forwardRef<LidPreviewHandle, {
       if (!size) return;
       canvas.width = size;
       canvas.height = size;
-      drawLidTop(canvas.getContext("2d")!, size, lidHex, logoHex, logo, { guides });
+      drawLidTop(canvas.getContext("2d")!, size, lidHex, logo, { guides });
     };
     draw();
     const ro = new ResizeObserver(draw);
     ro.observe(canvas);
     return () => ro.disconnect();
-  }, [lidHex, logoHex, logo, guides]);
+  }, [lidHex, logo, guides]);
 
   useImperativeHandle(ref, () => ({
     snapshot(size = 640) {
       const c = document.createElement("canvas");
       c.width = size;
       c.height = size;
-      drawLidTop(c.getContext("2d")!, size, lidHex, logoHex, logo, { background: "#EFEDE7" });
+      drawLidTop(c.getContext("2d")!, size, lidHex, logo, { background: "#EFEDE7" });
       try {
         return c.toDataURL("image/png");
       } catch {
         return null;
       }
     },
-  }), [lidHex, logoHex, logo]);
+  }), [lidHex, logo]);
 
   return <canvas ref={canvasRef} className={`aspect-square w-full ${className}`} role="img" aria-label={label} />;
 });

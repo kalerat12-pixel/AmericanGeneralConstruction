@@ -2,7 +2,7 @@
 
 E-commerce site for one product: 3D-printed PETG clip-on lids that cover the drink
 opening on standard 12 oz and 16 oz cans (202 can end), with the customer's logo
-inlaid in a second color. Sold from 1 lid ($5) with volume discounts up to 40%.
+engraved into the top (one color per lid). Sold from 1 lid ($5) with volume discounts up to 40%.
 
 **Stack:** Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Prisma 7 (SQLite locally, Postgres-ready)
 · Stripe Checkout · Resend · three.js · local or S3-compatible file storage.

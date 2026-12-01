@@ -3,10 +3,10 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { amountToFreeShipping, computeTotals, MAX_QUANTITY, MIN_QUANTITY, nextTier, QUICK_QUANTITIES, SHIPPING, TIERS, tierFor, tierRangeLabel, tierUnitCents } from "@/config/pricing";
-import { DEFAULT_LID_COLOR, DEFAULT_LOGO_COLOR, FILAMENT_COLORS, getColor } from "@/config/colors";
+import { COLOR_VARIATION_NOTE, DEFAULT_LID_COLOR, getColor } from "@/config/colors";
 import { SITE } from "@/config/site";
 import { money, formatBytes } from "@/lib/format";
-import { buildLogoMask, DEFAULT_LOGO_SETTINGS, loadImage, suggestSettings, tintMask, type LogoSettings } from "@/lib/logo";
+import { buildLogoMask, DEFAULT_LOGO_SETTINGS, engraveLogo, loadImage, suggestSettings, type LogoSettings } from "@/lib/logo";
 import { Field, Input, Textarea } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
 import { IconArrowRight, IconCheck, IconCube, IconLock, IconProof, IconUpload } from "@/components/ui/icons";
@@ -46,7 +46,6 @@ export function Customizer({ initialQuantity, canceled }: { initialQuantity: num
   const [settings, setSettings] = useState<LogoSettings>(DEFAULT_LOGO_SETTINGS);
   const [upload, setUpload] = useState<UploadState>({ status: "idle" });
   const [lidColor, setLidColor] = useState(DEFAULT_LID_COLOR);
-  const [logoColor, setLogoColor] = useState(DEFAULT_LOGO_COLOR);
   const [qtyInput, setQtyInput] = useState(String(initialQuantity));
   const [view, setView] = useState<"2d" | "3d">("2d");
   const [onCan, setOnCan] = useState(false);
@@ -67,10 +66,9 @@ export function Customizer({ initialQuantity, canceled }: { initialQuantity: num
   useEffect(() => () => { if (objectUrl.current) URL.revokeObjectURL(objectUrl.current); }, []);
 
   const lidHex = getColor(lidColor)!.hex;
-  const logoHex = getColor(logoColor)!.hex;
 
   const mask = useMemo(() => (img ? buildLogoMask(img, settings, 30) : null), [img, settings]);
-  const tinted = useMemo(() => (mask && !mask.empty ? tintMask(mask.canvas, logoHex) : null), [mask, logoHex]);
+  const tinted = useMemo(() => (mask && !mask.empty ? engraveLogo(mask.canvas, lidHex) : null), [mask, lidHex]);
 
   const parsedQty = Number(qtyInput);
   const totals = computeTotals(parsedQty);
@@ -171,7 +169,6 @@ export function Customizer({ initialQuantity, canceled }: { initialQuantity: num
           uploadId: upload.status === "ready" ? upload.uploadId : "",
           quantity: parsedQty,
           lidColor,
-          logoColor,
           logoMode: settings.mode,
           logoThreshold: settings.threshold,
           logoScale: settings.scale,
@@ -197,7 +194,7 @@ export function Customizer({ initialQuantity, canceled }: { initialQuantity: num
     }
   };
 
-  const previewLabel = `Top view of a ${getColor(lidColor)!.name} lid with ${img ? "your logo" : "an empty logo area"} in ${getColor(logoColor)!.name}`;
+  const previewLabel = `Top view of a ${getColor(lidColor)!.name} lid with ${img ? "your logo engraved into the top" : "an empty logo area"}`;
 
   return (
     <form onSubmit={submit} noValidate className="grid gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-14">
@@ -234,13 +231,13 @@ export function Customizer({ initialQuantity, canceled }: { initialQuantity: num
           </div>
           <div className="relative aspect-square">
             <div className={view === "2d" ? "absolute inset-0 p-4 sm:p-8" : "hidden"}>
-              <LidPreview2D ref={previewRef} lidHex={lidHex} logoHex={logoHex} logo={tinted} guides={guides} label={previewLabel} />
+              <LidPreview2D ref={previewRef} lidHex={lidHex} logo={tinted} guides={guides} label={previewLabel} />
             </div>
-            {view === "3d" && <LidViewer lidHex={lidHex} logoHex={logoHex} logo={tinted} showCan={onCan} className="absolute inset-0" />}
+            {view === "3d" && <LidViewer lidHex={lidHex} logo={tinted} showCan={onCan} className="absolute inset-0" />}
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-white/60 px-5 py-3.5 text-sm">
-            <span><span className="font-semibold">{getColor(lidColor)!.name}</span> lid · <span className="font-semibold">{getColor(logoColor)!.name}</span> logo</span>
-            <span className="text-muted">Print area {SITE.logoArea.widthMm} × {SITE.logoArea.heightMm} mm</span>
+            <span><span className="font-semibold">{getColor(lidColor)!.name}</span> · logo engraved</span>
+            <span className="text-muted">Logo area {SITE.logoArea.widthMm} × {SITE.logoArea.heightMm} mm</span>
           </div>
         </div>
         <p className="mt-3 px-2 text-[13px] text-muted">
@@ -295,7 +292,7 @@ export function Customizer({ initialQuantity, canceled }: { initialQuantity: num
           {img && (
             <div className="mt-5 grid gap-4 rounded-2xl bg-white p-4 ring-1 ring-line sm:grid-cols-2">
               <fieldset>
-                <legend className="mb-2 text-sm font-medium">What should we print?</legend>
+                <legend className="mb-2 text-sm font-medium">What should we engrave?</legend>
                 <div className="flex flex-col gap-1.5 text-sm">
                   {([
                     ["shape", "The whole logo shape"],
@@ -322,16 +319,20 @@ export function Customizer({ initialQuantity, canceled }: { initialQuantity: num
                 </label>
               </div>
               {mask?.empty && <p className="text-sm font-medium text-danger sm:col-span-2" role="alert">Nothing would be printed with these settings — try another option.</p>}
-              <p className="text-[13px] text-muted sm:col-span-2">Your logo is printed in one color. Fine details under ~0.4 mm may be simplified — we&apos;ll flag anything on your proof.</p>
+              <p className="text-[13px] text-muted sm:col-span-2">Your logo is engraved about 0.6 mm deep into the lid. Fine details under ~0.4 mm may be simplified — we&apos;ll flag anything on your proof.</p>
             </div>
           )}
         </Step>
 
-        <Step n={2} title="Pick your colors" subtitle="Six PETG colors. Your logo color also trims the edge and thumb tab.">
-          <div className="space-y-6">
-            <Swatches name="lidColor" legend="Lid color" value={lidColor} onChange={(id) => { setLidColor(id); if (id === logoColor) setLogoColor(FILAMENT_COLORS.find((c) => c.id !== id)!.id); }} />
-            <Swatches name="logoColor" legend="Logo color" value={logoColor} onChange={setLogoColor} disabledId={lidColor} disabledReason="same as lid" />
-            {errors.logoColor && <p className="text-sm font-medium text-danger" role="alert">{errors.logoColor}</p>}
+        <Step n={2} title="Pick your color" subtitle="Your lid is printed in one color and your logo is engraved into the top.">
+          <div className="space-y-4">
+            <Swatches name="lidColor" legend="Lid color" value={lidColor} onChange={setLidColor} />
+            {getColor(lidColor)?.printNote && (
+              <p className="rounded-xl bg-warn-soft px-4 py-3 text-sm text-warn" role="status">
+                <strong>{getColor(lidColor)!.name}:</strong> {getColor(lidColor)!.printNote}
+              </p>
+            )}
+            <p className="text-[13px] text-muted">{COLOR_VARIATION_NOTE}</p>
           </div>
         </Step>
 
