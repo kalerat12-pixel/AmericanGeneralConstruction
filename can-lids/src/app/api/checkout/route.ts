@@ -121,7 +121,7 @@ export async function POST(request: Request) {
       {
         shipping_rate_data: {
           type: "fixed_amount",
-          display_name: SHIPPING.label,
+          display_name: totals.shippingCents === 0 ? SHIPPING.freeLabel : SHIPPING.label,
           fixed_amount: { amount: totals.shippingCents, currency: CURRENCY },
           delivery_estimate: {
             minimum: { unit: "business_day", value: SHIPPING.deliveryEstimateDays.min },

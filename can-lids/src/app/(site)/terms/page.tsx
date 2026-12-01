@@ -14,7 +14,7 @@ export default function Page() {
       <p>You confirm that you own, or have permission to use, every logo, trademark and image you upload, and that printing it does not infringe anyone&apos;s rights. You agree to indemnify us against claims arising from artwork you supply. We may refuse any order at our discretion and will refund it in full.</p>
       <p>You keep all rights to your artwork. You grant us a limited licence to reproduce it solely to produce your order and, only with your written permission, to show it in our gallery.</p>
       <h2>3. Pricing and payment</h2>
-      <p>Prices are in US dollars and shown at checkout, including flat-rate shipping. Payment is processed securely by Stripe; we never see or store your full card number.</p>
+      <p>Prices are in US dollars and shown at checkout, including any shipping charge. Payment is processed securely by Stripe; we never see or store your full card number.</p>
       <h2>4. Cancellations and refunds</h2>
       <p>See <a href="/shipping-returns">Shipping &amp; returns</a>. In short: full refund before proof approval; custom orders are non-refundable once the proof is approved, except for defects.</p>
       <h2>5. Product use</h2>

@@ -61,7 +61,7 @@ export default async function ConfirmationPage({ searchParams }: { searchParams:
           <dt className="text-muted">Business</dt><dd className="text-right font-medium">{order.businessName}</dd>
           <dt className="text-muted">Quantity</dt><dd className="text-right font-medium">{order.quantity} lid{order.quantity === 1 ? "" : "s"}</dd>
           <dt className="text-muted">Colors</dt><dd className="text-right font-medium">{getColor(order.lidColor)?.name} / {getColor(order.logoColor)?.name}</dd>
-          <dt className="text-muted">Shipping</dt><dd className="text-right font-medium">{money(order.shippingCents)}</dd>
+          <dt className="text-muted">Shipping</dt><dd className="text-right font-medium">{order.shippingCents === 0 ? "Free" : money(order.shippingCents)}</dd>
           <dt className="border-t border-line pt-3 font-semibold">Total</dt><dd className="border-t border-line pt-3 text-right font-semibold">{money(order.totalCents)}</dd>
         </dl>
       </div>

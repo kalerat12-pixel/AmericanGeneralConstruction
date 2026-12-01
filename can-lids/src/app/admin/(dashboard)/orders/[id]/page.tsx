@@ -113,7 +113,7 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
             <h2 id="pay-h" className="font-semibold">Payment</h2>
             <dl className="mt-3 grid grid-cols-2 gap-y-1.5 text-sm">
               <dt className="text-muted">{order.quantity} × {money(Math.round(order.subtotalCents / order.quantity))}{getTier(order.packId)?.discountPercent ? ` (${getTier(order.packId)!.discountPercent}% off)` : ""}</dt><dd className="text-right">{money(order.subtotalCents)}</dd>
-              <dt className="text-muted">Shipping</dt><dd className="text-right">{money(order.shippingCents)}</dd>
+              <dt className="text-muted">Shipping</dt><dd className="text-right">{order.shippingCents === 0 ? "Free" : money(order.shippingCents)}</dd>
               <dt className="font-semibold">Total</dt><dd className="text-right font-semibold">{money(order.totalCents)}</dd>
               <dt className="text-muted">Paid</dt><dd className="text-right">{order.paidAt ? formatDateTime(order.paidAt) : "—"}</dd>
             </dl>

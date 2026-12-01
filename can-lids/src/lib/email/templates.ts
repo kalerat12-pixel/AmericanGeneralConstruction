@@ -68,7 +68,7 @@ ${row("Quantity", `${order.quantity} lid${order.quantity === 1 ? "" : "s"} × ${
 ${row("Lid color", getColor(order.lidColor)?.name ?? order.lidColor)}
 ${row("Logo color", getColor(order.logoColor)?.name ?? order.logoColor)}
 ${row("Subtotal", money(order.subtotalCents))}
-${row("Shipping", money(order.shippingCents))}
+${row("Shipping", order.shippingCents === 0 ? "Free" : money(order.shippingCents))}
 <tr><td style="padding:8px 0 4px 0;font-weight:700;">Total paid</td><td style="padding:8px 0 4px 0;text-align:right;font-weight:700;">${esc(money(order.totalCents))}</td></tr>
 </table>`;
 }

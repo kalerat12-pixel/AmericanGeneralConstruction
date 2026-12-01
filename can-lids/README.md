@@ -84,7 +84,7 @@ stripe listen --forward-to localhost:3000/api/webhooks/stripe
 
 | To change… | Edit |
 |---|---|
-| Base price per lid, volume discount tiers, max quantity, flat shipping rate, turnaround | `src/config/pricing.ts` |
+| Base price per lid, volume discount tiers, max quantity, shipping rate + free-shipping threshold, turnaround | `src/config/pricing.ts` |
 | The six filament colors | `src/config/colors.ts` |
 | Brand name, support email, phone, "Made in USA" text | `src/config/site.ts` (+ `.env`) |
 | FAQ | `src/content/faq.ts` |

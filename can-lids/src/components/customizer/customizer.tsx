@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { computeTotals, MAX_QUANTITY, MIN_QUANTITY, nextTier, QUICK_QUANTITIES, SHIPPING, TIERS, tierFor, tierRangeLabel, tierUnitCents } from "@/config/pricing";
+import { amountToFreeShipping, computeTotals, MAX_QUANTITY, MIN_QUANTITY, nextTier, QUICK_QUANTITIES, SHIPPING, TIERS, tierFor, tierRangeLabel, tierUnitCents } from "@/config/pricing";
 import { DEFAULT_LID_COLOR, DEFAULT_LOGO_COLOR, FILAMENT_COLORS, getColor } from "@/config/colors";
 import { SITE } from "@/config/site";
 import { money, formatBytes } from "@/lib/format";
@@ -426,7 +426,10 @@ export function Customizer({ initialQuantity, canceled }: { initialQuantity: num
             {shownTotals.savingsCents > 0 && (
               <div className="flex justify-between text-[#7ee2a8]"><dt>Volume discount ({shownTotals.tier.discountPercent}%) — you save</dt><dd>{money(shownTotals.savingsCents)}</dd></div>
             )}
-            <div className="flex justify-between"><dt className="text-white/70">{SHIPPING.label}</dt><dd>{money(shownTotals.shippingCents)}</dd></div>
+            <div className="flex justify-between"><dt className="text-white/70">{shownTotals.shippingCents === 0 ? SHIPPING.freeLabel : SHIPPING.label}</dt><dd className={shownTotals.shippingCents === 0 ? "font-semibold text-[#7ee2a8]" : ""}>{shownTotals.shippingCents === 0 ? "Free" : money(shownTotals.shippingCents)}</dd></div>
+            {amountToFreeShipping(shownTotals.subtotalCents) > 0 && (
+              <p className="text-[13px] text-white/60">Add {money(amountToFreeShipping(shownTotals.subtotalCents))} more in lids for free shipping.</p>
+            )}
             <div className="flex justify-between border-t border-white/15 pt-3 text-lg font-semibold"><dt>Total</dt><dd>{money(shownTotals.totalCents)}</dd></div>
           </dl>
 

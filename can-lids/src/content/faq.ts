@@ -45,7 +45,7 @@ export const FAQ: FaqItem[] = [
   {
     category: "Production & shipping",
     q: "How much is shipping?",
-    a: "Shipping is a flat rate per order within the United States, shown before you pay. You'll receive a tracking number by email as soon as your lids ship.",
+    a: "Shipping is free when your lids total $50 or more (after volume discounts). Below that it's a flat $12 per order within the United States, shown before you pay. You'll receive a tracking number by email as soon as your lids ship.",
   },
   {
     category: "Production & shipping",

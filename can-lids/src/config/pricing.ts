@@ -53,8 +53,11 @@ export const QUICK_QUANTITIES = [1, 10, 25, 50, 100, 250] as const;
 export const SHIPPING = {
   /** Flat shipping charge per order, in cents. */
   flatRateCents: 12_00,
+  /** Shipping is free when the lids subtotal (after discounts) is at least this, in cents. Set to null to turn off. */
+  freeShippingMinCents: 50_00 as number | null,
   /** Shown on Stripe Checkout and in the order summary. */
   label: "Flat-rate shipping",
+  freeLabel: "Free shipping",
   /** Delivery estimate shown on Stripe Checkout (business days after shipping). */
   deliveryEstimateDays: { min: 3, max: 5 },
   /** Countries Stripe Checkout will accept a shipping address for (ISO 3166-1 alpha-2). */
@@ -120,7 +123,7 @@ export function computeTotals(quantity: number): OrderTotals | null {
   const tier = tierFor(quantity);
   const unitCents = tierUnitCents(tier);
   const subtotalCents = unitCents * quantity;
-  const shippingCents = SHIPPING.flatRateCents;
+  const shippingCents = shippingForSubtotal(subtotalCents);
   return {
     quantity,
     tier,
@@ -130,6 +133,17 @@ export function computeTotals(quantity: number): OrderTotals | null {
     shippingCents,
     totalCents: subtotalCents + shippingCents,
   };
+}
+
+export function shippingForSubtotal(subtotalCents: number): number {
+  const min = SHIPPING.freeShippingMinCents;
+  return min !== null && subtotalCents >= min ? 0 : SHIPPING.flatRateCents;
+}
+
+/** How much more (in cents) the lids subtotal needs for free shipping, or 0 if it already qualifies / no offer. */
+export function amountToFreeShipping(subtotalCents: number): number {
+  const min = SHIPPING.freeShippingMinCents;
+  return min === null ? 0 : Math.max(0, min - subtotalCents);
 }
 
 /** "1–9", "10–49", "100+" */

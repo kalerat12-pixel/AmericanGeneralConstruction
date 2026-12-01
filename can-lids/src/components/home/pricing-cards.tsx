@@ -66,7 +66,7 @@ export function PricingCards() {
         })}
       </div>
       <p className="mt-8 text-center text-sm text-muted">
-        Discount applies to every lid in the order · Flat-rate shipping {money(SHIPPING.flatRateCents)} · Prices in USD · More than {MAX_QUANTITY.toLocaleString()}?{" "}
+        Discount applies to every lid in the order · {SHIPPING.freeShippingMinCents !== null ? <>Free shipping on orders over {money(SHIPPING.freeShippingMinCents)} ({money(SHIPPING.flatRateCents)} below)</> : <>Flat-rate shipping {money(SHIPPING.flatRateCents)}</>} · Prices in USD · More than {MAX_QUANTITY.toLocaleString()}?{" "}
         <a href="/contact" className="font-medium text-ink underline underline-offset-4">Get a quote</a>
       </p>
     </div>
