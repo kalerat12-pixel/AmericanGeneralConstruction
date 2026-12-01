@@ -41,7 +41,7 @@ export async function PUT(request: Request, ctx: { params: Promise<{ id: string 
         await reader.cancel();
         throw new Error("too_large");
       }
-      if (!out.write(value)) await new Promise((r) => out.once("drain", r));
+      if (!out.write(value)) await new Promise<void>((r) => out.once("drain", () => r()));
     }
     await new Promise<void>((resolve, reject) => out.end((err?: Error | null) => (err ? reject(err) : resolve())));
     await rename(tmpPath, finalPath);

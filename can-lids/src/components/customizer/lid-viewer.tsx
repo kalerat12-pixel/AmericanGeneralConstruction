@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 
 export interface LidViewerProps {
   lidHex: string;
+  /** Logo color — also used for the lid's edge and thumb recess. */
+  logoHex: string;
   /** Tinted logo canvas (33 × 12 mm). */
   logo: HTMLCanvasElement | null;
   showCan?: boolean;
@@ -14,6 +16,7 @@ export interface LidViewerProps {
 
 type SceneApi = {
   setColor(hex: string): void;
+  setLogoColor(hex: string): void;
   setLogo(c: HTMLCanvasElement | null): void;
   setShowCan(v: boolean): void;
 };
@@ -22,13 +25,13 @@ type SceneApi = {
  * Interactive 3D lid (drag to rotate, scroll/pinch to zoom). three.js and the
  * STL are only downloaded when this component mounts.
  */
-export function LidViewer({ lidHex, logo, showCan = false, autoRotate = true, className = "", label }: LidViewerProps) {
+export function LidViewer({ lidHex, logoHex, logo, showCan = false, autoRotate = true, className = "", label }: LidViewerProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const apiRef = useRef<SceneApi | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
-  const latest = useRef({ lidHex, logo, showCan });
-  latest.current = { lidHex, logo, showCan };
+  const latest = useRef({ lidHex, logoHex, logo, showCan });
+  latest.current = { lidHex, logoHex, logo, showCan };
 
   useEffect(() => {
     let disposed = false;
@@ -48,8 +51,7 @@ export function LidViewer({ lidHex, logo, showCan = false, autoRotate = true, cl
         if (disposed) return;
         const stage = lib.createStage(canvas, { background: null });
         stage.ground.position.y = 0;
-        const lid = lib.createLid(model, latest.current.lidHex, latest.current.logo);
-        stage.scene.add(lid.group);
+        const lid = lib.createLid(model, latest.current.lidHex, latest.current.logoHex, latest.current.logo);
         const can = lib.createCan("#22262d");
         can.visible = false;
         stage.scene.add(can);
@@ -64,19 +66,24 @@ export function LidViewer({ lidHex, logo, showCan = false, autoRotate = true, cl
         controls.autoRotateSpeed = 1.2;
         controls.addEventListener("start", () => (controls.autoRotate = false));
 
+        let pivot: import("three").Group | null = null;
         const frame = (onCan: boolean) => {
+          pivot?.removeFromParent();
           if (onCan) {
-            lib.seatLidOnCan(lid.group, model, can);
-            controls.target.set(0, 92, 0);
-            stage.camera.position.set(0, 230, 250);
-            controls.minDistance = 120;
-            controls.maxDistance = 520;
+            pivot = lib.seatLidOnCan(lid.group, model, can);
+            stage.scene.add(pivot);
+            controls.target.set(0, 112, -6);
+            stage.camera.position.set(0, 215, 150);
+            controls.minDistance = 70;
+            controls.maxDistance = 480;
           } else {
+            pivot = null;
             lid.group.position.set(0, 0, 0);
-            controls.target.set(0, 2, 0);
-            stage.camera.position.set(0, 112, 78);
-            controls.minDistance = 55;
-            controls.maxDistance = 260;
+            stage.scene.add(lid.group);
+            controls.target.set(0, 3, 0);
+            stage.camera.position.set(0, 82, 60);
+            controls.minDistance = 40;
+            controls.maxDistance = 220;
           }
           can.visible = onCan;
           controls.update();
@@ -105,6 +112,7 @@ export function LidViewer({ lidHex, logo, showCan = false, autoRotate = true, cl
 
         apiRef.current = {
           setColor: (hex) => lid.setColor(hex),
+          setLogoColor: (hex) => lid.setLogoColor(hex),
           setLogo: (c) => lid.setLogo(c),
           setShowCan: (v) => frame(v),
         };
@@ -133,6 +141,7 @@ export function LidViewer({ lidHex, logo, showCan = false, autoRotate = true, cl
   }, []);
 
   useEffect(() => apiRef.current?.setColor(lidHex), [lidHex, status]);
+  useEffect(() => apiRef.current?.setLogoColor(logoHex), [logoHex, status]);
   useEffect(() => apiRef.current?.setLogo(logo), [logo, status]);
   useEffect(() => apiRef.current?.setShowCan(showCan), [showCan, status]);
 

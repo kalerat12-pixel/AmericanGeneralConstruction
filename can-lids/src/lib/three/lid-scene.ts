@@ -6,43 +6,66 @@
 import * as THREE from "three";
 import { STLLoader } from "three/addons/loaders/STLLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { LID } from "../../config/lid";
 
 /** Height of the top of a 12 oz can's double seam. */
 export const CAN_SEAM_TOP = 122.2;
 
 export interface LidModel {
+  /** Two groups: 0 = lid body (lid color), 1 = edge chamfer + thumb recess (logo color). */
   geometry: THREE.BufferGeometry;
-  /** Y of the flat top surface at the centre (where the logo goes). */
+  /** Y of the flat top face. */
   topY: number;
-  /** Y of the underside of the top plate at the centre (rests on the seam). */
-  undersideY: number;
-  radius: number;
+  /** Centre of the logo area on the top face (model space). */
+  logoCenter: THREE.Vector3;
+  /** Where the can's axis passes through, in model space (x/z). */
+  canAxis: THREE.Vector2;
+  /** Y of the underside plane that rests on the can's seam. */
+  seatY: number;
 }
 
-/** Loads the STL, converts Z-up → Y-up, centres it and finds the top surface. */
+/**
+ * Loads the STL (printed top-face-down, Z up) and converts it to display
+ * space: Y up with the top face on top, keyring tab pointing to -Z (away
+ * from a camera on +Z), logo reading left-to-right along +X.
+ * Mapping: X = -y, Y = height - z, Z = x.
+ */
 export async function loadLidModel(url: string): Promise<LidModel> {
-  const geometry = await new STLLoader().loadAsync(url);
-  geometry.rotateX(-Math.PI / 2);
-  geometry.computeBoundingBox();
-  const bb = geometry.boundingBox!;
-  geometry.translate(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2);
-  geometry.computeBoundingBox();
+  const raw = await new STLLoader().loadAsync(url);
+  const src = raw.getAttribute("position");
+  const H = LID.heightMm;
+  const accentY = H - LID.accentDepthMm;
+  const body: number[] = [];
+  const accent: number[] = [];
+  for (let i = 0; i < src.count; i += 3) {
+    const tri: number[] = [];
+    let minY = Infinity;
+    let allTop = true;
+    for (let k = 0; k < 3; k++) {
+      const x = src.getX(i + k), y = src.getY(i + k), z = src.getZ(i + k);
+      const Y = H - z;
+      tri.push(-y, Y, x);
+      minY = Math.min(minY, Y);
+      if (Y < H - 0.01) allTop = false;
+    }
+    (minY >= accentY && !allTop ? accent : body).push(...tri);
+  }
+  raw.dispose();
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute([...body, ...accent], 3));
+  geometry.addGroup(0, body.length / 3, 0);
+  geometry.addGroup(body.length / 3, accent.length / 3, 1);
   geometry.computeVertexNormals();
-  const box = geometry.boundingBox!;
+  geometry.computeBoundingBox();
 
-  const mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
-  const ray = new THREE.Raycaster();
-  ray.set(new THREE.Vector3(0, box.max.y + 50, 0), new THREE.Vector3(0, -1, 0));
-  const top = ray.intersectObject(mesh)[0]?.point.y ?? box.max.y;
-  ray.set(new THREE.Vector3(0, -50, 0), new THREE.Vector3(0, 1, 0));
-  const under = ray.intersectObject(mesh)[0]?.point.y ?? 0;
-  mesh.material.dispose();
-
+  const [lx, ly] = LID.logoCenterStl;
+  const [ax, ay] = LID.canAxisStl;
   return {
     geometry,
-    topY: top,
-    undersideY: under,
-    radius: Math.max(box.max.x - box.min.x, box.max.z - box.min.z) / 2,
+    topY: H,
+    logoCenter: new THREE.Vector3(-ly, H, lx),
+    canAxis: new THREE.Vector2(-ay, ax),
+    seatY: H - LID.seatZ,
   };
 }
 
@@ -54,21 +77,25 @@ export function lidMaterial(hex: string): THREE.MeshPhysicalMaterial {
     clearcoat: 0.12,
     clearcoatRoughness: 0.6,
     envMapIntensity: 0.55,
+    side: THREE.DoubleSide,
   });
 }
 
 export interface LidObject {
+  /** Lid in model space; place this group. */
   group: THREE.Group;
   setColor(hex: string): void;
+  setLogoColor(hex: string): void;
   /** A tinted logo canvas (33 × 12 mm), or null to clear. */
   setLogo(canvas: HTMLCanvasElement | null): void;
   dispose(): void;
 }
 
-export function createLid(model: LidModel, lidHex: string, logo: HTMLCanvasElement | null = null): LidObject {
+export function createLid(model: LidModel, lidHex: string, logoHex: string, logo: HTMLCanvasElement | null = null): LidObject {
   const group = new THREE.Group();
   const material = lidMaterial(lidHex);
-  const body = new THREE.Mesh(model.geometry, material);
+  const accentMat = lidMaterial(logoHex);
+  const body = new THREE.Mesh(model.geometry, [material, accentMat]);
   body.castShadow = true;
   body.receiveShadow = true;
   group.add(body);
@@ -81,9 +108,9 @@ export function createLid(model: LidModel, lidHex: string, logo: HTMLCanvasEleme
     polygonOffset: true,
     polygonOffsetFactor: -4,
   });
-  const decal = new THREE.Mesh(new THREE.PlaneGeometry(33, 12), decalMat);
+  const decal = new THREE.Mesh(new THREE.PlaneGeometry(LID.logoSizeMm.w, LID.logoSizeMm.h), decalMat);
   decal.rotation.x = -Math.PI / 2;
-  decal.position.y = model.topY + 0.03;
+  decal.position.copy(model.logoCenter).add(new THREE.Vector3(0, 0.03, 0));
   decal.visible = false;
   group.add(decal);
 
@@ -107,10 +134,12 @@ export function createLid(model: LidModel, lidHex: string, logo: HTMLCanvasEleme
   return {
     group,
     setColor: (hex) => material.color.set(hex),
+    setLogoColor: (hex) => accentMat.color.set(hex),
     setLogo,
     dispose() {
       texture?.dispose();
       material.dispose();
+      accentMat.dispose();
       decalMat.dispose();
       decal.geometry.dispose();
     },
@@ -126,7 +155,8 @@ export function createCan(bodyHex = "#1c2430"): THREE.Group {
   ];
   const upper = [
     v(33, 108), v(32.4, 111), v(30.5, 114.5), v(28.2, 117.2), v(26.6, 118.6), v(26.9, 119.0),
-    v(27.45, 119.6), v(27.45, 121.6), v(27.1, 122.2), v(26.2, 122.2), v(25.6, 120), v(0, 120),
+    v(27.45, 119.6), v(27.45, 121.6), v(27.1, 122.2), v(26.3, 122.2), v(25.9, 121.2), v(23.6, 116.2),
+    v(23.0, 115.6), v(22.2, 115.6), v(21.6, 116.3), v(21.3, 117.4), v(0, 117.6),
   ];
   const seg = 128;
   const paint = new THREE.MeshPhysicalMaterial({
@@ -153,9 +183,18 @@ export function createCan(bodyHex = "#1c2430"): THREE.Group {
   return g;
 }
 
-/** Positions a lid so its underside rests on a can's seam. */
-export function seatLidOnCan(lid: THREE.Object3D, model: LidModel, can: THREE.Object3D) {
-  lid.position.set(can.position.x, can.position.y + CAN_SEAM_TOP - model.undersideY, can.position.z);
+/**
+ * Wraps the lid in a pivot on the can's axis and seats it: the plate rests on
+ * the seam and the hook rib drops into the rim groove. Rotate the returned
+ * pivot around Y to turn the lid around the can.
+ */
+export function seatLidOnCan(lid: THREE.Object3D, model: LidModel, can: THREE.Object3D, rotationY = 0): THREE.Group {
+  const pivot = new THREE.Group();
+  pivot.position.set(can.position.x, can.position.y + CAN_SEAM_TOP - model.seatY, can.position.z);
+  pivot.rotation.y = rotationY;
+  lid.position.set(-model.canAxis.x, 0, -model.canAxis.y);
+  pivot.add(lid);
+  return pivot;
 }
 
 export interface Stage {

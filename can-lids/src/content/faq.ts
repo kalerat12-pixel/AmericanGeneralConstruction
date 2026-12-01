@@ -10,12 +10,12 @@ export const FAQ: FaqItem[] = [
   {
     category: "Fit & compatibility",
     q: "Which cans do the lids fit?",
-    a: "Our lids snap onto the standard \"202\" can end used on most 12 oz and 16 oz aluminum cans — regular soda and beer cans, plus 16 oz energy-drink cans such as tall Monster and Red Bull cans. They do not fit sleek/slim cans (e.g. 12 oz slim seltzer cans), 19.2 oz or 25 oz cans with larger ends, or bottles.",
+    a: "Our lids clip onto the standard \"202\" can end used on most 12 oz and 16 oz aluminum cans — regular soda and beer cans, plus 16 oz energy-drink cans such as tall Monster and Red Bull cans. They do not fit sleek/slim cans (e.g. 12 oz slim seltzer cans), cans with larger ends, or bottles.",
   },
   {
     category: "Fit & compatibility",
     q: "How does the lid stay on?",
-    a: "A small bead inside the skirt clicks under the rim of the can's seam, so the lid snaps on firmly and pops off with your thumb. It covers the drink opening to keep out dust, bugs and splashes — it is a cover, not a pressure seal, so don't shake or tip a lidded can.",
+    a: "The lid sits over the drink opening and a curved hook underneath drops into the groove just inside the can's rim, so it clips on securely. Lift the thumb tab to pop it off. The keyring hole lets people clip it to their keys between drinks. It keeps out dust, bugs and splashes — it's a cover, not a pressure seal, so don't shake or tip a lidded can.",
   },
   {
     category: "Ordering",
@@ -55,7 +55,7 @@ export const FAQ: FaqItem[] = [
   {
     category: "Care & materials",
     q: "What are the lids made of?",
-    a: "PETG — a tough, food-contact-grade-capable plastic that's more heat- and impact-resistant than standard PLA. Your logo is printed in a second color of the same material, fused into the top of the lid, so it won't peel or rub off.",
+    a: "PETG — a tough, food-contact-grade-capable plastic that's more heat- and impact-resistant than standard PLA. Your logo is inlaid 0.6 mm deep in a second color of the same material — along with the edge trim and thumb tab — and fused into the top of the lid, so it won't peel or rub off.",
   },
   {
     category: "Care & materials",

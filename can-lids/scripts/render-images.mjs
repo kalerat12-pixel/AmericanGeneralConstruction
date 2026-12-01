@@ -69,12 +69,12 @@ const shots = {
       { x: 58, z: -40, body: "#2F3B2E", lid: "#F4B71E", logoColor: "#17181B", logo: L("harborlight"), rotY: -0.25 },
       { x: 0, z: 40, body: "#14171c", lid: "#17181B", logoColor: "#D02A1E", logo: L("kettlecrest"), rotY: 0.15 },
     ],
-    camera: { pos: [10, 270, 380], target: [4, 80, -8], fov: 30 },
+    camera: { pos: [0, 330, 250], target: [2, 96, -14], fov: 30 },
   },
   "lid-closeup": {
     width: 1200, height: 1200, background: SAND,
     cans: [{ x: 0, z: 0, body: "#14171c", lid: "#17181B", logoColor: "#D02A1E", logo: L("kettlecrest"), rotY: 0.0 }],
-    camera: { pos: [0, 250, 95], target: [0, 118, 0], fov: 30 },
+    camera: { pos: [0, 205, 70], target: [0, 122, -4], fov: 30 },
   },
   "gallery-brewery": {
     width: 1200, height: 1200, background: "#E8E4DA",
@@ -82,12 +82,12 @@ const shots = {
       { x: -40, z: 0, body: "#25362A", lid: "#17181B", logoColor: "#F4B71E", logo: L("kettlecrest"), rotY: 0.1 },
       { x: 40, z: -10, body: "#25362A", lid: "#17181B", logoColor: "#F4B71E", logo: L("kettlecrest"), rotY: -0.3 },
     ],
-    camera: { pos: [0, 300, 360], target: [0, 80, 0], fov: 30 },
+    camera: { pos: [0, 300, 210], target: [0, 108, -8], fov: 30 },
   },
   "gallery-gym": {
     width: 1200, height: 1200, background: "#E4E6E9",
     cans: [{ x: 0, z: 0, body: "#1E2125", lid: "#7A7F87", logoColor: "#F1F1EC", logo: L("ironvale"), rotY: 0.1 }],
-    camera: { pos: [0, 240, 270], target: [0, 98, 0], fov: 30 },
+    camera: { pos: [0, 225, 135], target: [0, 116, -6], fov: 30 },
   },
   "gallery-events": {
     width: 1200, height: 1200, background: "#F1E8E3",
@@ -96,26 +96,26 @@ const shots = {
       { x: 0, z: -30, body: "#EDE9E3", lid: "#D02A1E", logoColor: "#F1F1EC", logo: L("velora"), rotY: -0.1 },
       { x: 66, z: 10, body: "#EDE9E3", lid: "#F1F1EC", logoColor: "#D02A1E", logo: L("velora"), rotY: -0.25 },
     ],
-    camera: { pos: [0, 330, 420], target: [0, 76, -5], fov: 30 },
+    camera: { pos: [0, 330, 260], target: [0, 104, -12], fov: 30 },
   },
   "gallery-corporate": {
     width: 1200, height: 1200, background: "#E3E7EE",
     cans: [{ x: 0, z: 0, body: "#B9C0C8", lid: "#1D4ED8", logoColor: "#F1F1EC", logo: L("quillstone"), rotY: 0 }],
-    camera: { pos: [0, 240, 270], target: [0, 98, 0], fov: 30 },
+    camera: { pos: [0, 225, 135], target: [0, 116, -6], fov: 30 },
   },
   "gallery-tradeshow": {
     width: 1200, height: 1200, background: "#ECE9E2",
     cans: [
-      { x: -34, z: 26, looseLid: true, body: "", lid: "#17181B", logoColor: "#F4B71E", logo: L("torchway"), rotY: 0.3 },
-      { x: 36, z: -26, looseLid: true, body: "", lid: "#F4B71E", logoColor: "#17181B", logo: L("torchway"), rotY: -0.4 },
-      { x: 30, z: 46, looseLid: true, body: "", lid: "#F1F1EC", logoColor: "#17181B", logo: L("torchway"), rotY: 0.1 },
+      { x: -26, z: 18, looseLid: true, body: "", lid: "#17181B", logoColor: "#F4B71E", logo: L("torchway"), rotY: 0.3 },
+      { x: 22, z: -24, looseLid: true, body: "", lid: "#F4B71E", logoColor: "#17181B", logo: L("torchway"), rotY: -0.4 },
+      { x: 24, z: 30, looseLid: true, body: "", lid: "#F1F1EC", logoColor: "#17181B", logo: L("torchway"), rotY: 0.1 },
     ],
-    camera: { pos: [0, 260, 110], target: [0, 0, 10], fov: 30 },
+    camera: { pos: [0, 200, 95], target: [0, 0, 6], fov: 30 },
   },
   "gallery-cider": {
     width: 1200, height: 1200, background: "#EEE7DC",
     cans: [{ x: 0, z: 0, body: "#7A2A1C", lid: "#F1F1EC", logoColor: "#D02A1E", logo: L("harborlight"), rotY: -0.1 }],
-    camera: { pos: [0, 240, 270], target: [0, 98, 0], fov: 30 },
+    camera: { pos: [0, 225, 135], target: [0, 116, -6], fov: 30 },
   },
   og: {
     width: 1200, height: 630, background: SAND,
@@ -123,7 +123,7 @@ const shots = {
       { x: 96, z: -40, body: "#2F3B2E", lid: "#F4B71E", logoColor: "#17181B", logo: L("harborlight"), rotY: -0.25 },
       { x: 150, z: 34, body: "#14171c", lid: "#17181B", logoColor: "#D02A1E", logo: L("kettlecrest"), rotY: 0.15 },
     ],
-    camera: { pos: [0, 250, 400], target: [0, 76, 0], fov: 30 },
+    camera: { pos: [0, 270, 330], target: [0, 92, 0], fov: 30 },
     overlay: {
       eyebrow: "Lidmark",
       title: "Your logo on\nevery can.",

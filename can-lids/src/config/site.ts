@@ -7,7 +7,7 @@ export const SITE = {
   legalName: "Lidmark Co. (placeholder legal name)",
   tagline: "Your logo on every can.",
   description:
-    "Custom-branded, 3D-printed snap-on lids for standard 12 oz and 16 oz cans. Upload your logo, approve a free digital proof, and we print and ship in bulk.",
+    "Custom-branded, 3D-printed clip-on lids that cover the drink opening on standard 12 oz and 16 oz cans. Upload your logo, approve a free digital proof, and we print and ship in bulk.",
   /** Public URL, used for canonical links, sitemaps and links inside emails. */
   url: (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, ""),
   supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "hello@example.com",

@@ -3,6 +3,8 @@
  * single-color "engraving mask" sized to the 33 × 12 mm print area — exactly
  * what a two-color print can reproduce.
  */
+import { LID_SHAPE } from "@/config/lid";
+
 export type LogoMode = "shape" | "dark" | "light";
 
 export interface LogoSettings {
@@ -165,104 +167,87 @@ export function shade(hex: string, amount: number): string {
 }
 
 /**
- * Draws a top-down view of the lid with the logo engraved in the centre.
- * Proportions follow the real part: ~58 mm across, 33 × 12 mm logo area.
+ * Draws the lid seen from above (keyring tab pointing away/up) using the real
+ * outline traced from the STL: lid color face, logo-color edge and thumb
+ * recess, and the logo in the 33 × 12 mm print area.
  */
 export function drawLidTop(
   ctx: CanvasRenderingContext2D,
   size: number,
   lidHex: string,
+  logoHex: string,
   logo: HTMLCanvasElement | null,
   opts: { guides?: boolean; background?: string } = {},
 ) {
-  const LID_D = 58.4;
-  const TOP_D = 52.4;
-  const cx = size / 2;
-  const cy = size / 2;
-  const mm = (size * 0.86) / LID_D;
-  const R = (LID_D / 2) * mm;
-  const r = (TOP_D / 2) * mm;
+  const [vx, vy, vw, vh] = LID_SHAPE.viewBox;
+  const scale = (size * 0.84) / Math.max(vw, vh);
+  const ox = (size - vw * scale) / 2 - vx * scale;
+  const oy = (size - vh * scale) / 2 - vy * scale;
 
+  ctx.save();
   ctx.clearRect(0, 0, size, size);
   if (opts.background) {
     ctx.fillStyle = opts.background;
     ctx.fillRect(0, 0, size, size);
   }
+  ctx.setTransform(scale, 0, 0, scale, ox, oy);
+  const outline = new Path2D(LID_SHAPE.outline);
+  const face = new Path2D(LID_SHAPE.face);
+  const L = LID_SHAPE.logo;
 
-  // Soft contact shadow
+  // Soft contact shadow under the whole lid
   ctx.save();
-  ctx.shadowColor = "rgba(14,15,17,0.22)";
-  ctx.shadowBlur = size * 0.05;
-  ctx.shadowOffsetY = size * 0.025;
-  ctx.beginPath();
-  ctx.arc(cx, cy, R, 0, Math.PI * 2);
-  ctx.fillStyle = lidHex;
-  ctx.fill();
+  ctx.shadowColor = "rgba(14,15,17,0.25)";
+  ctx.shadowBlur = size * 0.04;
+  ctx.shadowOffsetY = size * 0.02;
+  ctx.fillStyle = logoHex;
+  ctx.fill(outline, "evenodd");
   ctx.restore();
 
-  // Raised outer rim
-  const rim = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
-  rim.addColorStop(0, shade(lidHex, 0.22));
-  rim.addColorStop(0.5, lidHex);
-  rim.addColorStop(1, shade(lidHex, -0.28));
-  ctx.beginPath();
-  ctx.arc(cx, cy, R, 0, Math.PI * 2);
-  ctx.fillStyle = rim;
-  ctx.fill();
-
-  // Inner bevel ring
-  ctx.beginPath();
-  ctx.arc(cx, cy, r + mm * 0.9, 0, Math.PI * 2);
-  const bevel = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
-  bevel.addColorStop(0, shade(lidHex, -0.25));
-  bevel.addColorStop(1, shade(lidHex, 0.18));
-  ctx.fillStyle = bevel;
-  ctx.fill();
-
-  // Flat top
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  const top = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.45, r * 0.1, cx, cy, r * 1.05);
-  top.addColorStop(0, shade(lidHex, 0.1));
-  top.addColorStop(1, shade(lidHex, -0.06));
-  ctx.fillStyle = top;
-  ctx.fill();
-
-  // Fine print-layer texture
+  // Edge chamfer + thumb recess in the logo color, with gentle shading
+  ctx.fillStyle = logoHex;
+  ctx.fill(outline, "evenodd");
   ctx.save();
-  ctx.clip();
-  ctx.globalAlpha = 0.05;
-  ctx.strokeStyle = shade(lidHex, -0.5);
-  ctx.lineWidth = Math.max(1, size / 900);
-  for (let y = cy - r; y < cy + r; y += Math.max(2, mm * 0.4)) {
-    ctx.beginPath();
-    ctx.moveTo(cx - r, y);
-    ctx.lineTo(cx + r, y);
-    ctx.stroke();
-  }
+  ctx.clip(outline, "evenodd");
+  const shadeGrad = ctx.createLinearGradient(vx, vy, vx + vw, vy + vh);
+  shadeGrad.addColorStop(0, "rgba(255,255,255,0.18)");
+  shadeGrad.addColorStop(1, "rgba(0,0,0,0.18)");
+  ctx.fillStyle = shadeGrad;
+  ctx.fillRect(vx, vy, vw, vh);
   ctx.restore();
 
-  const lw = LOGO_AREA_MM.w * mm;
-  const lh = LOGO_AREA_MM.h * mm;
-  const lx = cx - lw / 2;
-  const ly = cy - lh / 2;
-
-  if (logo) {
-    // Engraved look: a thin dark inner edge, then the colored inlay.
+  // Flat top face in the lid color (holes reveal the recess beneath)
+  ctx.save();
+  ctx.clip(face, "evenodd");
+  const faceGrad = ctx.createLinearGradient(vx, vy, vx + vw * 0.6, vy + vh);
+  faceGrad.addColorStop(0, shade(lidHex, 0.08));
+  faceGrad.addColorStop(1, shade(lidHex, -0.06));
+  ctx.fillStyle = faceGrad;
+  ctx.fillRect(vx - 1, vy - 1, vw + 2, vh + 2);
+  ctx.restore();
+  if (L) {
+    // The logo strip is flat lid face — paint over the removed inlay, kept inside the face.
     ctx.save();
-    ctx.globalAlpha = 0.45;
+    ctx.clip(outline, "evenodd");
+    ctx.fillStyle = faceGrad;
+    ctx.fillRect(L.x, L.y, L.w, L.h);
+    ctx.restore();
+  }
+
+  if (L && logo) {
+    ctx.save();
+    ctx.globalAlpha = 0.4;
     ctx.filter = "brightness(0)";
-    ctx.drawImage(logo, lx, ly - Math.max(1, mm * 0.12), lw, lh);
+    ctx.drawImage(logo, L.x, L.y - 0.08, L.w, L.h);
     ctx.restore();
-    ctx.drawImage(logo, lx, ly, lw, lh);
+    ctx.drawImage(logo, L.x, L.y, L.w, L.h);
   }
 
-  if (opts.guides) {
-    ctx.save();
-    ctx.setLineDash([size / 90, size / 120]);
-    ctx.lineWidth = Math.max(1, size / 400);
-    ctx.strokeStyle = "rgba(214,54,28,0.9)";
-    ctx.strokeRect(lx, ly, lw, lh);
-    ctx.restore();
+  if (L && opts.guides) {
+    ctx.setLineDash([0.8, 0.6]);
+    ctx.lineWidth = Math.max(0.12, 1.5 / scale);
+    ctx.strokeStyle = "rgba(214,54,28,0.95)";
+    ctx.strokeRect(L.x, L.y, L.w, L.h);
   }
+  ctx.restore();
 }

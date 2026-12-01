@@ -12,7 +12,7 @@ export const TESTIMONIALS = [
   },
   {
     quote:
-      "The proof made it easy. Our logo came out crisp in red on black, and the lids snap on tighter than I expected.",
+      "The proof made it easy. Our logo came out crisp in red on black, and the lids clip on tighter than I expected.",
     name: "Placeholder Name",
     role: "Events lead, sample agency",
     initials: "PN",

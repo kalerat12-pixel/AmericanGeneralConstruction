@@ -41,7 +41,7 @@ async function renderShot(shot: Shot): Promise<string> {
   stage.resize(shot.width, shot.height);
 
   for (const c of shot.cans) {
-    const lid = createLid(model, c.lid, await logoCanvas(c.logo, c.logoColor));
+    const lid = createLid(model, c.lid, c.logoColor, await logoCanvas(c.logo, c.logoColor));
     if (c.looseLid) {
       lid.group.position.set(c.x, 0, c.z);
       lid.group.rotation.set(c.tilt ?? 0, c.rotY ?? 0, 0);
@@ -51,9 +51,7 @@ async function renderShot(shot: Shot): Promise<string> {
     const can = createCan(c.body);
     can.position.set(c.x, 0, c.z);
     stage.scene.add(can);
-    seatLidOnCan(lid.group, model, can);
-    lid.group.rotation.y = c.rotY ?? 0;
-    stage.scene.add(lid.group);
+    stage.scene.add(seatLidOnCan(lid.group, model, can, c.rotY ?? 0));
   }
 
   stage.camera.fov = shot.camera.fov ?? 30;

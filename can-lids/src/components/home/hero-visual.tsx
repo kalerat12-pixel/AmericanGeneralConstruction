@@ -25,14 +25,14 @@ export function HeroVisual() {
       {mode === "photo" ? (
         <Image
           src="/images/hero.webp"
-          alt="Three cans with custom snap-on lids: a black lid with a red brewery logo, a yellow lid with a black cider logo and a white lid with a blue logo"
+          alt="Three cans fitted with custom clip-on lids over the drink opening: a black lid with a red brewery logo, a yellow lid with a black cider logo and a white lid with a blue logo"
           fill
           priority
           sizes="(min-width: 1024px) 560px, 100vw"
           className="object-cover"
         />
       ) : (
-        <LidViewer lidHex="#17181B" logo={logo} className="absolute inset-0" />
+        <LidViewer lidHex="#17181B" logoHex="#D02A1E" logo={logo} className="absolute inset-0" />
       )}
       <div className="absolute right-4 bottom-4 left-4 flex items-end justify-between gap-3">
         <div className="rounded-2xl bg-white/90 px-4 py-3 text-sm shadow-card ring-1 ring-line backdrop-blur">
