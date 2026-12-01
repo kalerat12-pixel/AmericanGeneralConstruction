@@ -2,7 +2,7 @@
 
 E-commerce site for one product: 3D-printed PETG clip-on lids that cover the drink
 opening on standard 12 oz and 16 oz cans (202 can end), with the customer's logo
-inlaid in a second color. Sold in bulk packs only.
+inlaid in a second color. Sold from 1 lid ($5) with volume discounts up to 40%.
 
 **Stack:** Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Prisma 7 (SQLite locally, Postgres-ready)
 · Stripe Checkout · Resend · three.js · local or S3-compatible file storage.
@@ -14,7 +14,7 @@ inlaid in a second color. Sold in bulk packs only.
 | Route | What it is |
 |---|---|
 | `/` | Landing page: hero, how it works, product, use cases, pricing, gallery, reviews, FAQ |
-| `/design` | Customizer + order form: logo upload, colors, pack, live 2D/3D preview, details |
+| `/design` | Customizer + order form: logo upload, colors, quantity (with volume pricing), live 2D/3D preview, details |
 | `/checkout/mock` | **Dev only** simulated checkout when Stripe keys aren't set (404 in production) |
 | `/order/confirmation` | Thank-you page after payment |
 | `/proof/[token]` | Customer reviews and approves (or requests changes to) their proof |
@@ -84,7 +84,7 @@ stripe listen --forward-to localhost:3000/api/webhooks/stripe
 
 | To change… | Edit |
 |---|---|
-| Prices, pack sizes, flat shipping rate, turnaround | `src/config/pricing.ts` |
+| Base price per lid, volume discount tiers, max quantity, flat shipping rate, turnaround | `src/config/pricing.ts` |
 | The six filament colors | `src/config/colors.ts` |
 | Brand name, support email, phone, "Made in USA" text | `src/config/site.ts` (+ `.env`) |
 | FAQ | `src/content/faq.ts` |
@@ -93,7 +93,7 @@ stripe listen --forward-to localhost:3000/api/webhooks/stripe
 | Product photos | Replace files in `public/images/` (same names) |
 
 The server **never trusts prices from the browser**: `/api/checkout` looks up the
-pack in `src/config/pricing.ts`, computes subtotal + shipping itself, and sends
+quantity and its discount tier in `src/config/pricing.ts`, computes subtotal + shipping itself, and sends
 those amounts to Stripe. The webhook double-checks the amount paid.
 
 ### The lid model

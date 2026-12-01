@@ -12,11 +12,11 @@ import { FaqList } from "@/components/home/faq-list";
 import { TrustBadges } from "@/components/site/trust";
 import { FAQ } from "@/content/faq";
 import { GALLERY, TESTIMONIALS } from "@/content/marketing";
-import { PACKS, perLidCents, TURNAROUND_DAYS } from "@/config/pricing";
+import { BASE_PRICE_CENTS, TIERS, tierUnitCents, TURNAROUND_DAYS } from "@/config/pricing";
 import { money } from "@/lib/format";
 import { SITE } from "@/config/site";
 
-const lowestPerLid = Math.min(...PACKS.map(perLidCents));
+const lowestPerLid = Math.min(...TIERS.map(tierUnitCents));
 
 const steps = [
   { icon: IconUpload, title: "Upload your logo", text: "Drop in a PNG, JPG or SVG, pick your lid and logo colors, and see it live in 2D and 3D." },
@@ -47,14 +47,15 @@ export default function HomePage() {
     description: SITE.description,
     image: `${SITE.url}/images/lid-closeup.webp`,
     brand: { "@type": "Brand", name: SITE.name },
-    offers: PACKS.map((p) => ({
-      "@type": "Offer",
-      name: `${p.quantity}-pack`,
-      price: (p.priceCents / 100).toFixed(2),
+    offers: {
+      "@type": "AggregateOffer",
       priceCurrency: "USD",
+      lowPrice: (lowestPerLid / 100).toFixed(2),
+      highPrice: (BASE_PRICE_CENTS / 100).toFixed(2),
+      offerCount: TIERS.length,
       availability: "https://schema.org/InStock",
-      url: `${SITE.url}/design?pack=${p.id}`,
-    })),
+      url: `${SITE.url}/design`,
+    },
   };
 
   return (
@@ -71,7 +72,7 @@ export default function HomePage() {
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted sm:text-xl">
               Clip-on lids that cover the drink opening on standard 12 oz and 16 oz cans — printed with your logo in two
-              colors. Ordered in bulk, proofed before printing, from {money(lowestPerLid)} per lid.
+              colors. Order one or a thousand, proofed before printing — from {money(lowestPerLid)} per lid in bulk.
             </p>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
               <ButtonLink href="/design" size="lg">
@@ -82,7 +83,7 @@ export default function HomePage() {
               </ButtonLink>
             </div>
             <ul className="mt-10 grid max-w-lg grid-cols-3 gap-4 border-t border-line pt-6 text-sm">
-              <li><span className="block text-xl font-semibold tracking-tight">20+</span><span className="text-muted">lids per pack</span></li>
+              <li><span className="block text-xl font-semibold tracking-tight">From 1</span><span className="text-muted">no minimum</span></li>
               <li><span className="block text-xl font-semibold tracking-tight">24 h</span><span className="text-muted">to your proof</span></li>
               <li><span className="block text-xl font-semibold tracking-tight">USA</span><span className="text-muted">printed in-house</span></li>
             </ul>
@@ -154,7 +155,7 @@ export default function HomePage() {
       {/* PRICING */}
       <section id="pricing" aria-labelledby="pricing-title" className="py-20 sm:py-28">
         <Container>
-          <SectionHeader id="pricing-title" align="center" eyebrow="Pricing" title="Simple bulk pricing." lede="One design and color combo per pack. Proof, revisions and setup are always included." />
+          <SectionHeader id="pricing-title" align="center" eyebrow="Pricing" title="Order one. Save on more." lede={`Every lid is ${money(BASE_PRICE_CENTS)}, and the whole order gets cheaper as it grows. Proof, revisions and setup are always included.`} />
           <div className="mt-16">
             <PricingCards />
           </div>

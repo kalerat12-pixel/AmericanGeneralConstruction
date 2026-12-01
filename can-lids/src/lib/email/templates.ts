@@ -2,7 +2,7 @@ import "server-only";
 import type { Order } from "@/generated/prisma/client";
 import { SITE } from "@/config/site";
 import { getColor } from "@/config/colors";
-import { getPack, TURNAROUND_DAYS } from "@/config/pricing";
+import { TURNAROUND_DAYS } from "@/config/pricing";
 import { money } from "@/lib/format";
 import { signedFileUrl } from "@/lib/signing";
 import { trackingUrl } from "@/lib/tracking";
@@ -60,12 +60,11 @@ function previewImage(order: Order): string {
 }
 
 function summaryTable(order: Order): string {
-  const pack = getPack(order.packId);
   const row = (k: string, v: string) =>
     `<tr><td style="padding:6px 0;color:${MUTED};">${esc(k)}</td><td style="padding:6px 0;text-align:right;">${esc(v)}</td></tr>`;
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;border-top:1px solid ${LINE};border-bottom:1px solid ${LINE};margin:8px 0 16px 0;padding:8px 0;">
 ${row("Order", `#${order.orderNumber}`)}
-${row("Pack", `${pack?.name ?? ""} — ${order.quantity} lids`)}
+${row("Quantity", `${order.quantity} lid${order.quantity === 1 ? "" : "s"} × ${money(Math.round(order.subtotalCents / order.quantity))}`)}
 ${row("Lid color", getColor(order.lidColor)?.name ?? order.lidColor)}
 ${row("Logo color", getColor(order.logoColor)?.name ?? order.logoColor)}
 ${row("Subtotal", money(order.subtotalCents))}
@@ -89,7 +88,7 @@ const firstName = (order: Order) => order.contactName.split(/\s+/)[0] || order.c
 export function orderConfirmationEmail(order: Order) {
   const subject = `Order #${order.orderNumber} confirmed — your proof is next`;
   const body = `${h1("Thanks — your order is in.")}
-<p style="margin:0;">Hi ${esc(firstName(order))}, we've received your order for <strong>${order.quantity} custom lids</strong> for ${esc(order.businessName)}. Nothing is printed until you approve your proof.</p>
+<p style="margin:0;">Hi ${esc(firstName(order))}, we've received your order for <strong>${order.quantity} custom lid${order.quantity === 1 ? "" : "s"}</strong> for ${esc(order.businessName)}. Nothing is printed until you approve your proof.</p>
 ${previewImage(order)}
 ${summaryTable(order)}
 <h2 style="font-size:16px;margin:24px 0 12px 0;">What happens next</h2>

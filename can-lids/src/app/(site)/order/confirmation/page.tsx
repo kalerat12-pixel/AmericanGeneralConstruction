@@ -59,7 +59,7 @@ export default async function ConfirmationPage({ searchParams }: { searchParams:
         )}
         <dl className={`grid grid-cols-2 gap-x-6 gap-y-3 text-[15px] ${preview ? "" : "sm:col-span-2"}`}>
           <dt className="text-muted">Business</dt><dd className="text-right font-medium">{order.businessName}</dd>
-          <dt className="text-muted">Pack</dt><dd className="text-right font-medium">{order.quantity} lids</dd>
+          <dt className="text-muted">Quantity</dt><dd className="text-right font-medium">{order.quantity} lid{order.quantity === 1 ? "" : "s"}</dd>
           <dt className="text-muted">Colors</dt><dd className="text-right font-medium">{getColor(order.lidColor)?.name} / {getColor(order.logoColor)?.name}</dd>
           <dt className="text-muted">Shipping</dt><dd className="text-right font-medium">{money(order.shippingCents)}</dd>
           <dt className="border-t border-line pt-3 font-semibold">Total</dt><dd className="border-t border-line pt-3 text-right font-semibold">{money(order.totalCents)}</dd>

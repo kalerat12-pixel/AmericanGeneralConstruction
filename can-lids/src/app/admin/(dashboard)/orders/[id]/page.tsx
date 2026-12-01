@@ -5,7 +5,7 @@ import { requireAdmin } from "@/lib/admin-auth";
 import { signedFileUrl } from "@/lib/signing";
 import { formatBytes, formatDateTime, money } from "@/lib/format";
 import { getColor } from "@/config/colors";
-import { getPack } from "@/config/pricing";
+import { getTier } from "@/config/pricing";
 import { SITE } from "@/config/site";
 import { trackingUrl } from "@/lib/tracking";
 import { StatusBadge } from "@/components/admin/status-badge";
@@ -112,7 +112,7 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
           <section className={card} aria-labelledby="pay-h">
             <h2 id="pay-h" className="font-semibold">Payment</h2>
             <dl className="mt-3 grid grid-cols-2 gap-y-1.5 text-sm">
-              <dt className="text-muted">{getPack(order.packId)?.name} · {order.quantity} lids</dt><dd className="text-right">{money(order.subtotalCents)}</dd>
+              <dt className="text-muted">{order.quantity} × {money(Math.round(order.subtotalCents / order.quantity))}{getTier(order.packId)?.discountPercent ? ` (${getTier(order.packId)!.discountPercent}% off)` : ""}</dt><dd className="text-right">{money(order.subtotalCents)}</dd>
               <dt className="text-muted">Shipping</dt><dd className="text-right">{money(order.shippingCents)}</dd>
               <dt className="font-semibold">Total</dt><dd className="text-right font-semibold">{money(order.totalCents)}</dd>
               <dt className="text-muted">Paid</dt><dd className="text-right">{order.paidAt ? formatDateTime(order.paidAt) : "—"}</dd>

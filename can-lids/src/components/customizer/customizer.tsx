@@ -2,10 +2,10 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { computeTotals, PACKS, perLidCents, savingsVsBaseline, SHIPPING, type PackId } from "@/config/pricing";
+import { computeTotals, MAX_QUANTITY, MIN_QUANTITY, nextTier, QUICK_QUANTITIES, SHIPPING, TIERS, tierFor, tierRangeLabel, tierUnitCents } from "@/config/pricing";
 import { DEFAULT_LID_COLOR, DEFAULT_LOGO_COLOR, FILAMENT_COLORS, getColor } from "@/config/colors";
 import { SITE } from "@/config/site";
-import { money, moneyShort, formatBytes } from "@/lib/format";
+import { money, formatBytes } from "@/lib/format";
 import { buildLogoMask, DEFAULT_LOGO_SETTINGS, loadImage, suggestSettings, tintMask, type LogoSettings } from "@/lib/logo";
 import { Field, Input, Textarea } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
@@ -40,14 +40,14 @@ function guessType(file: File): keyof typeof ACCEPT | null {
   return null;
 }
 
-export function Customizer({ initialPack, canceled }: { initialPack: PackId; canceled: boolean }) {
+export function Customizer({ initialQuantity, canceled }: { initialQuantity: number; canceled: boolean }) {
   // Design
   const [img, setImg] = useState<HTMLImageElement | null>(null);
   const [settings, setSettings] = useState<LogoSettings>(DEFAULT_LOGO_SETTINGS);
   const [upload, setUpload] = useState<UploadState>({ status: "idle" });
   const [lidColor, setLidColor] = useState(DEFAULT_LID_COLOR);
   const [logoColor, setLogoColor] = useState(DEFAULT_LOGO_COLOR);
-  const [packId, setPackId] = useState<PackId>(initialPack);
+  const [qtyInput, setQtyInput] = useState(String(initialQuantity));
   const [view, setView] = useState<"2d" | "3d">("2d");
   const [onCan, setOnCan] = useState(false);
   const [guides, setGuides] = useState(true);
@@ -72,7 +72,17 @@ export function Customizer({ initialPack, canceled }: { initialPack: PackId; can
   const mask = useMemo(() => (img ? buildLogoMask(img, settings, 30) : null), [img, settings]);
   const tinted = useMemo(() => (mask && !mask.empty ? tintMask(mask.canvas, logoHex) : null), [mask, logoHex]);
 
-  const totals = computeTotals(packId)!;
+  const parsedQty = Number(qtyInput);
+  const totals = computeTotals(parsedQty);
+  const shownTotals = totals ?? computeTotals(Math.min(MAX_QUANTITY, Math.max(MIN_QUANTITY, Math.round(parsedQty) || MIN_QUANTITY)))!;
+  const qtyError =
+    qtyInput.trim() === "" || !Number.isFinite(parsedQty) || !Number.isInteger(parsedQty) || parsedQty < MIN_QUANTITY
+      ? "Enter how many lids you need (whole number)."
+      : parsedQty > MAX_QUANTITY
+        ? `For more than ${MAX_QUANTITY.toLocaleString()} lids, contact us for a quote.`
+        : null;
+  const setQty = (n: number) => setQtyInput(String(Math.min(MAX_QUANTITY, Math.max(MIN_QUANTITY, n))));
+  const upsell = totals ? nextTier(totals.quantity) : null;
 
   const handleFile = useCallback(async (file: File) => {
     setErrors((e) => ({ ...e, uploadId: "" }));
@@ -143,6 +153,7 @@ export function Customizer({ initialPack, canceled }: { initialPack: PackId; can
     if (!form.businessName.trim()) errs.businessName = "Enter your business name.";
     if (!form.contactName.trim()) errs.contactName = "Enter a contact name.";
     if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) errs.email = "Enter a valid email address.";
+    if (qtyError) errs.quantity = qtyError;
     if (!permission) errs.permission = "Please confirm you own or have permission to use this logo.";
     setErrors(errs);
     if (Object.keys(errs).length) {
@@ -158,7 +169,7 @@ export function Customizer({ initialPack, canceled }: { initialPack: PackId; can
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           uploadId: upload.status === "ready" ? upload.uploadId : "",
-          packId,
+          quantity: parsedQty,
           lidColor,
           logoColor,
           logoMode: settings.mode,
@@ -324,27 +335,57 @@ export function Customizer({ initialPack, canceled }: { initialPack: PackId; can
           </div>
         </Step>
 
-        <Step n={3} title="Choose a pack" subtitle="One design per pack. Bigger packs cost less per lid.">
-          <fieldset>
-            <legend className="sr-only">Pack size</legend>
-            <div className="grid gap-3 sm:grid-cols-3">
-              {PACKS.map((p) => {
-                const s = savingsVsBaseline(p);
+        <Step n={3} title="How many lids?" subtitle="Order from 1. The more you order, the less each lid costs.">
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="inline-flex items-center rounded-full bg-white ring-1 ring-line-strong">
+              <button type="button" onClick={() => setQty((totals?.quantity ?? MIN_QUANTITY) - 1)} disabled={(totals?.quantity ?? 0) <= MIN_QUANTITY}
+                className="h-11 w-11 rounded-full text-xl font-semibold text-ink-2 hover:bg-sand disabled:opacity-30" aria-label="One fewer lid">−</button>
+              <label htmlFor="quantity" className="sr-only">Quantity</label>
+              <input id="quantity" type="number" inputMode="numeric" min={MIN_QUANTITY} max={MAX_QUANTITY} step={1}
+                value={qtyInput} onChange={(e) => setQtyInput(e.target.value)}
+                onBlur={() => { if (!qtyError) setQty(parsedQty); }}
+                aria-invalid={!!(errors.quantity || qtyError) || undefined} aria-describedby="quantity-help"
+                className="h-11 w-20 bg-transparent text-center text-lg font-semibold tabular-nums [appearance:textfield] focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
+              <button type="button" onClick={() => setQty((totals?.quantity ?? 0) + 1)} disabled={(totals?.quantity ?? 0) >= MAX_QUANTITY}
+                className="h-11 w-11 rounded-full text-xl font-semibold text-ink-2 hover:bg-sand disabled:opacity-30" aria-label="One more lid">+</button>
+            </div>
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Quick quantities">
+              {QUICK_QUANTITIES.map((q) => (
+                <button key={q} type="button" onClick={() => setQty(q)} aria-pressed={totals?.quantity === q}
+                  className={`h-9 rounded-full px-3.5 text-sm font-semibold ring-1 transition ${totals?.quantity === q ? "bg-ink text-white ring-ink" : "bg-white text-ink-2 ring-line-strong hover:ring-ink"}`}>
+                  {q}
+                </button>
+              ))}
+            </div>
+          </div>
+          <p id="quantity-help" className="mt-3 min-h-5 text-sm" aria-live="polite">
+            {qtyError || errors.quantity ? (
+              <span className="font-medium text-danger" role="alert">{qtyError ?? errors.quantity}</span>
+            ) : upsell ? (
+              <span className="text-muted">Add <strong className="text-ink">{upsell.addQty} more</strong> to get {upsell.tier.discountPercent}% off every lid ({money(tierUnitCents(upsell.tier))} each).</span>
+            ) : (
+              <span className="font-medium text-success">You&apos;re getting our best price.</span>
+            )}
+          </p>
+
+          <table className="mt-4 w-full text-left text-sm">
+            <caption className="sr-only">Volume pricing</caption>
+            <thead className="text-xs tracking-wide text-muted uppercase">
+              <tr><th className="pb-2 font-semibold">Quantity</th><th className="pb-2 font-semibold">Discount</th><th className="pb-2 text-right font-semibold">Per lid</th></tr>
+            </thead>
+            <tbody>
+              {TIERS.map((t) => {
+                const active = tierFor(shownTotals.quantity).id === t.id;
                 return (
-                  <div key={p.id} className="relative">
-                    <input type="radio" id={p.id} name="pack" value={p.id} checked={packId === p.id} onChange={() => setPackId(p.id)} className="peer sr-only" />
-                    <label htmlFor={p.id} className="flex h-full cursor-pointer flex-col rounded-2xl bg-white p-4 ring-1 ring-line-strong transition peer-checked:ring-2 peer-checked:ring-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent hover:ring-subtle">
-                      {p.badge && <span className={`mb-2 self-start rounded-full px-2 py-0.5 text-[11px] font-semibold ${p.highlight ? "bg-accent text-white" : "bg-ink text-white"}`}>{p.badge}</span>}
-                      <span className="text-lg font-semibold">{p.quantity} lids</span>
-                      <span className="text-2xl font-semibold tracking-tight">{moneyShort(p.priceCents)}</span>
-                      <span className="mt-1 text-[13px] text-muted">{money(perLidCents(p))} / lid</span>
-                      <span className={`mt-1 text-[13px] font-medium ${s.cents > 0 ? "text-success" : "text-subtle"}`}>{s.cents > 0 ? `Save ${moneyShort(s.cents)} (${s.percent}%)` : "Base price"}</span>
-                    </label>
-                  </div>
+                  <tr key={t.id} className={active ? "bg-sand font-semibold text-ink" : "text-ink-2"} aria-current={active ? "true" : undefined}>
+                    <td className="rounded-l-xl px-3 py-2">{tierRangeLabel(t)}</td>
+                    <td className="px-3 py-2">{t.discountPercent ? `${t.discountPercent}% off` : "—"}</td>
+                    <td className="rounded-r-xl px-3 py-2 text-right tabular-nums">{money(tierUnitCents(t))}</td>
+                  </tr>
                 );
               })}
-            </div>
-          </fieldset>
+            </tbody>
+          </table>
         </Step>
 
         <Step n={4} title="Your details" subtitle="We'll email your proof here.">
@@ -381,9 +422,12 @@ export function Customizer({ initialPack, canceled }: { initialPack: PackId; can
         <section aria-labelledby="summary-title" className="rounded-3xl bg-ink p-6 text-white sm:p-8">
           <h2 id="summary-title" className="text-lg font-semibold">Order summary</h2>
           <dl className="mt-5 space-y-2.5 text-[15px]">
-            <div className="flex justify-between"><dt className="text-white/70">{totals.pack.quantity} custom lids</dt><dd>{money(totals.subtotalCents)}</dd></div>
-            <div className="flex justify-between"><dt className="text-white/70">{SHIPPING.label}</dt><dd>{money(totals.shippingCents)}</dd></div>
-            <div className="flex justify-between border-t border-white/15 pt-3 text-lg font-semibold"><dt>Total</dt><dd>{money(totals.totalCents)}</dd></div>
+            <div className="flex justify-between"><dt className="text-white/70">{shownTotals.quantity} custom lid{shownTotals.quantity === 1 ? "" : "s"} × {money(shownTotals.unitCents)}</dt><dd>{money(shownTotals.subtotalCents)}</dd></div>
+            {shownTotals.savingsCents > 0 && (
+              <div className="flex justify-between text-[#7ee2a8]"><dt>Volume discount ({shownTotals.tier.discountPercent}%) — you save</dt><dd>{money(shownTotals.savingsCents)}</dd></div>
+            )}
+            <div className="flex justify-between"><dt className="text-white/70">{SHIPPING.label}</dt><dd>{money(shownTotals.shippingCents)}</dd></div>
+            <div className="flex justify-between border-t border-white/15 pt-3 text-lg font-semibold"><dt>Total</dt><dd>{money(shownTotals.totalCents)}</dd></div>
           </dl>
 
           <div className="mt-6 rounded-2xl bg-white/[0.06] p-4 ring-1 ring-white/10">

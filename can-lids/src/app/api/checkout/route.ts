@@ -28,8 +28,8 @@ export async function POST(request: Request) {
   if (input.website) return NextResponse.json({ error: "Invalid submission." }, { status: 400 });
 
   // The price is ALWAYS computed here from config — never taken from the browser.
-  const totals = computeTotals(input.packId);
-  if (!totals) return NextResponse.json({ error: "Unknown pack." }, { status: 400 });
+  const totals = computeTotals(input.quantity);
+  if (!totals) return NextResponse.json({ error: "Invalid quantity.", fields: { quantity: "Invalid quantity." } }, { status: 400 });
 
   const upload = await db.upload.findUnique({ where: { id: input.uploadId } });
   if (!upload || !upload.verified || upload.orderId || upload.expiresAt < new Date()) {
@@ -51,8 +51,8 @@ export async function POST(request: Request) {
     data: {
       orderNumber,
       status: "PENDING_PAYMENT",
-      packId: totals.pack.id,
-      quantity: totals.pack.quantity,
+      packId: totals.tier.id,
+      quantity: totals.quantity,
       subtotalCents: totals.subtotalCents,
       shippingCents: totals.shippingCents,
       totalCents: totals.totalCents,
@@ -103,12 +103,12 @@ export async function POST(request: Request) {
     payment_intent_data: { metadata: { orderId: order.id, orderNumber } },
     line_items: [
       {
-        quantity: 1,
+        quantity: totals.quantity,
         price_data: {
           currency: CURRENCY,
-          unit_amount: totals.subtotalCents,
+          unit_amount: totals.unitCents,
           product_data: {
-            name: `Custom logo can lids — ${totals.pack.quantity}-pack`,
+            name: `Custom logo can lid${totals.tier.discountPercent ? ` (${totals.tier.discountPercent}% volume discount)` : ""}`,
             description: `${lid} lid with ${logo} logo. Printed after you approve your digital proof.`,
           },
         },

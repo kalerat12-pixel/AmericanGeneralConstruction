@@ -29,8 +29,8 @@ export const FAQ: FaqItem[] = [
   },
   {
     category: "Ordering",
-    q: "Can I order single lids or mix designs in one pack?",
-    a: "We sell in bulk packs of 20, 50 and 100 lids with one design and one color combination per pack. Need several designs or more than 100 lids? Contact us for a quote.",
+    q: "Can I order a single lid? How do volume discounts work?",
+    a: "Yes — order any quantity from 1 lid. Lids are $5 each, and the whole order gets cheaper as it grows: 10% off from 10 lids ($4.50 each), 20% off from 50 ($4.00) and 40% off from 100 ($3.00). Each order is one design and one color combination; for several designs or more than 1,000 lids, contact us for a quote.",
   },
   {
     category: "Ordering",

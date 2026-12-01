@@ -1,8 +1,7 @@
 import { z } from "zod";
-import { PACKS } from "@/config/pricing";
+import { MAX_QUANTITY, MIN_QUANTITY } from "@/config/pricing";
 import { FILAMENT_COLORS } from "@/config/colors";
 
-const packIds = PACKS.map((p) => p.id) as [string, ...string[]];
 const colorIds = FILAMENT_COLORS.map((c) => c.id) as [string, ...string[]];
 
 const trimmed = (max: number) => z.string().trim().max(max);
@@ -15,7 +14,11 @@ export const MAX_PREVIEW_DATA_URL = 2_800_000; // ~2 MB PNG once decoded
 export const checkoutSchema = z
   .object({
     uploadId: z.string().regex(/^[A-Za-z0-9_-]{20,64}$/, "Please upload your logo."),
-    packId: z.enum(packIds, { message: "Choose a pack size." }),
+    quantity: z.coerce
+      .number({ message: "Enter how many lids you need." })
+      .int("Enter a whole number of lids.")
+      .min(MIN_QUANTITY, `The minimum order is ${MIN_QUANTITY} lid.`)
+      .max(MAX_QUANTITY, `For more than ${MAX_QUANTITY} lids, please contact us for a quote.`),
     lidColor: z.enum(colorIds, { message: "Choose a lid color." }),
     logoColor: z.enum(colorIds, { message: "Choose a logo color." }),
     logoMode: z.enum(["shape", "dark", "light"]).default("shape"),
