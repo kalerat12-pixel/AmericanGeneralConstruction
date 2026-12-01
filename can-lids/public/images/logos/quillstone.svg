@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 120" width="330" height="120">
+  <g fill="#000">
+    <path d="M40 16l26 44-26 44-26-44z"/>
+    <path d="M40 38l13 22-13 22-13-22z" fill="#fff"/>
+    <text x="84" y="70" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="35" font-weight="700" letter-spacing="0.5">QUILLSTONE</text>
+    <text x="86" y="96" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="500" letter-spacing="8.5">PARTNERS</text>
+  </g>
+</svg>

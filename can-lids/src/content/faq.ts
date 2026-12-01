@@ -1,0 +1,72 @@
+import { TURNAROUND_DAYS, SHIPPING } from "@/config/pricing";
+
+export interface FaqItem {
+  q: string;
+  a: string;
+  category: "Ordering" | "Fit & compatibility" | "Production & shipping" | "Care & materials";
+}
+
+export const FAQ: FaqItem[] = [
+  {
+    category: "Fit & compatibility",
+    q: "Which cans do the lids fit?",
+    a: "Our lids snap onto the standard \"202\" can end used on most 12 oz and 16 oz aluminum cans — regular soda and beer cans, plus 16 oz energy-drink cans such as tall Monster and Red Bull cans. They do not fit sleek/slim cans (e.g. 12 oz slim seltzer cans), 19.2 oz or 25 oz cans with larger ends, or bottles.",
+  },
+  {
+    category: "Fit & compatibility",
+    q: "How does the lid stay on?",
+    a: "A small bead inside the skirt clicks under the rim of the can's seam, so the lid snaps on firmly and pops off with your thumb. It covers the drink opening to keep out dust, bugs and splashes — it is a cover, not a pressure seal, so don't shake or tip a lidded can.",
+  },
+  {
+    category: "Ordering",
+    q: "What logo file should I upload?",
+    a: "PNG, JPG or SVG up to 10 MB. Vector (SVG) or a high-resolution PNG with a transparent background gives the crispest result. The print area is about 33 × 12 mm, so wide, landscape-shaped logos work best. Very fine details (under ~0.4 mm) and tiny text may be simplified.",
+  },
+  {
+    category: "Ordering",
+    q: "Can I see my design before it's printed?",
+    a: "Yes — always. After you order, we prepare a digital proof and email it to you. Nothing is printed until you approve it, and revisions are free until you're happy.",
+  },
+  {
+    category: "Ordering",
+    q: "Can I order single lids or mix designs in one pack?",
+    a: "We sell in bulk packs of 20, 50 and 100 lids with one design and one color combination per pack. Need several designs or more than 100 lids? Contact us for a quote.",
+  },
+  {
+    category: "Ordering",
+    q: "Is my logo safe with you?",
+    a: "Your artwork is only used to produce your order and is stored privately. When you order, you confirm that you own the logo or have permission to use it — we can't print trademarks you don't have rights to.",
+  },
+  {
+    category: "Production & shipping",
+    q: "How long does it take?",
+    a: `You'll get your proof within 1 business day. After you approve it, production takes ${TURNAROUND_DAYS.min}–${TURNAROUND_DAYS.max} business days, and shipping takes ${SHIPPING.deliveryEstimateDays.min}–${SHIPPING.deliveryEstimateDays.max} business days. Need a rush for an event? Tell us your date in the order notes.`,
+  },
+  {
+    category: "Production & shipping",
+    q: "How much is shipping?",
+    a: "Shipping is a flat rate per order within the United States, shown before you pay. You'll receive a tracking number by email as soon as your lids ship.",
+  },
+  {
+    category: "Production & shipping",
+    q: "Can I cancel or get a refund?",
+    a: "You can cancel for a full refund any time before you approve your proof. Because every order is custom-made, orders can't be refunded once the proof is approved — but if anything arrives defective or doesn't match your approved proof, we'll reprint it free.",
+  },
+  {
+    category: "Care & materials",
+    q: "What are the lids made of?",
+    a: "PETG — a tough, food-contact-grade-capable plastic that's more heat- and impact-resistant than standard PLA. Your logo is printed in a second color of the same material, fused into the top of the lid, so it won't peel or rub off.",
+  },
+  {
+    category: "Care & materials",
+    q: "Are the lids dishwasher-safe?",
+    a: "No. Hand-wash only in warm (not hot) soapy water and let them air-dry. Dishwasher heat can warp the lids. They're reusable for as long as you look after them.",
+  },
+  {
+    category: "Care & materials",
+    q: "Which colors can I choose?",
+    a: "Six stock filament colors for both the lid and the logo: Onyx Black, Arctic White, Graphite Gray, Signal Red, Cobalt Blue and Sunburst Yellow. Pick any two different colors. Colors on screen are approximate.",
+  },
+];
+
+export const FAQ_CATEGORIES = ["Ordering", "Fit & compatibility", "Production & shipping", "Care & materials"] as const;

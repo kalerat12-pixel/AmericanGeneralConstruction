@@ -1,0 +1,124 @@
+// Orders database.
+//
+// Local development uses SQLite (DATABASE_URL="file:./dev.db").
+// To switch to Postgres: change `provider` below to "postgresql", set
+// DATABASE_URL to your Postgres connection string, delete prisma/migrations,
+// and run `npx prisma migrate dev --name init`. src/lib/db.ts picks the right
+// driver adapter from the URL automatically. See README → "Switching to Postgres".
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+/// An uploaded file that has not yet been attached to an order (logo uploads
+/// happen before checkout so large files can go straight to storage).
+model Upload {
+  id         String   @id
+  key        String   @unique
+  fileName   String
+  mimeType   String
+  size       Int
+  verified   Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  expiresAt  DateTime
+  orderId    String?  @unique
+}
+
+model Order {
+  id          String @id @default(cuid())
+  orderNumber String @unique
+
+  /// PENDING_PAYMENT | NEW | PROOF_SENT | APPROVED | PRINTING | SHIPPED | CANCELLED
+  status String @default("PENDING_PAYMENT")
+
+  // What was bought — always computed on the server from src/config/pricing.ts
+  packId         String
+  quantity       Int
+  subtotalCents  Int
+  shippingCents  Int
+  totalCents     Int
+  currency       String @default("usd")
+
+  // Customer
+  businessName String
+  contactName  String
+  email        String
+  phone        String?
+  notes        String?
+
+  // Design
+  lidColor      String
+  logoColor     String
+  logoMode      String  @default("shape") // shape | dark | light
+  logoThreshold Int     @default(128)
+  logoScale     Int     @default(100)
+  logoKey       String
+  logoFileName  String
+  logoMimeType  String
+  logoSize      Int
+  previewKey    String?
+
+  permissionConfirmedAt DateTime
+
+  // Payment
+  stripeSessionId       String?   @unique
+  stripePaymentIntentId String?
+  paidAt                DateTime?
+
+  // Shipping address (collected by Stripe Checkout)
+  shipName       String?
+  shipLine1      String?
+  shipLine2      String?
+  shipCity       String?
+  shipState      String?
+  shipPostalCode String?
+  shipCountry    String?
+
+  // Proof
+  proofToken         String    @unique
+  proofKey           String?
+  proofMimeType      String?
+  proofMessage       String?
+  proofSentAt        DateTime?
+  approvedAt         DateTime?
+  changeRequest      String?
+  changesRequestedAt DateTime?
+
+  // Fulfilment
+  carrier        String?
+  trackingNumber String?
+  shippedAt      DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  events OrderEvent[]
+
+  @@index([status, createdAt])
+}
+
+model OrderEvent {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  type      String
+  message   String
+  createdAt DateTime @default(now())
+
+  @@index([orderId, createdAt])
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  company   String?
+  topic     String?
+  message   String
+  createdAt DateTime @default(now())
+}

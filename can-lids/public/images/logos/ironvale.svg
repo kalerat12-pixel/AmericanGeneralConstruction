@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 120" width="330" height="120">
+  <g fill="#000">
+    <path d="M10 92L44 28l16 30 10-18 22 52z"/>
+    <text x="102" y="74" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="42" font-weight="900" font-style="italic" letter-spacing="-1.5">IRONVALE</text>
+    <rect x="104" y="84" width="204" height="5"/>
+    <text x="104" y="108" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="7.6">ATHLETIC CLUB</text>
+  </g>
+</svg>
