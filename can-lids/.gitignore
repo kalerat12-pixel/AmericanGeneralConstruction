@@ -12,3 +12,4 @@ dev.db-journal
 /src/generated/
 /public/models/
 .vercel
+/cad/out/preview/
