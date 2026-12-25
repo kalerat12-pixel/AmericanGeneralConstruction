@@ -1,0 +1,10 @@
+{
+  "name": "pine-lake-water-park",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Pine Lake Water Park — fast, static marketing site (plain HTML/CSS/JS, no build step).",
+  "scripts": {
+    "dev": "npx --yes serve . -l 3000",
+    "start": "npx --yes serve . -l 3000"
+  }
+}
