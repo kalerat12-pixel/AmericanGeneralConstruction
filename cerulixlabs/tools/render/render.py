@@ -44,13 +44,13 @@ def arc(cx, cz, r, a0, a1, n=8):
     return [(cx+r*math.cos(math.radians(a0+(a1-a0)*i/n)), cz+r*math.sin(math.radians(a0+(a1-a0)*i/n))) for i in range(n+1)]
 
 def vial(j, loc=(0, 0, 0), rot=0):
-    s = j['slug']; H = 2.95
+    s = j['slug']; H = 3.5
     glass = mat(s+'g', lin({'clear': '#fbfbf8', 'amber': '#a4632b'}[j['glass']]), .015, 1, 1.47)
     outer = [(.001, 0)] + arc(.9, .1, .1, -90, 0) + [(1, H-.4)] + arc(.68, H-.4, .32, 0, 72, 12) + [(.62, H-.02), (.6, H+.06), (.6, H+.3)]
     inner = [(.5, H+.3), (.5, H-.02), (.62, H-.12)] + arc(.62, H-.42, .29, 68, 0, 10) + [(.92, .24)] + arc(.8, .24, .12, 0, -90) + [(.001, .12)]
     lathe(s+'gl', outer+inner, glass, loc)
     # freeze-dried powder: a softly uneven cake
-    seg, rings, top = 72, 16, .43; import random; random.seed(s)
+    seg, rings, top = 72, 16, .47; import random; random.seed(s)
     ph = [random.uniform(0, 6.28) for _ in range(6)]
     hgt = lambda x, y: top + .035*math.sin(3*x+ph[0])*math.cos(2.6*y+ph[1]) + .018*math.sin(8*x+ph[2]+3*y) + .012*math.sin(15*y+ph[3]) + .008*math.sin(27*x+ph[4])*math.sin(23*y+ph[5])
     v = [(0, 0, hgt(0, 0))]; f = []
@@ -78,7 +78,7 @@ def vial(j, loc=(0, 0, 0), rot=0):
     cap = mat(s+'c', lin(j['color']), .36, coat=.25); z += .37
     lathe(s+'cap', [(.4, z), (.78, z)] + arc(.79, z+.05, .05, -90, 0, 5) + [(.84, z+.15)] + arc(.78, z+.15, .06, 0, 90, 6) + [(.6, z+.21), (.57, z+.19), (.001, z+.19)], cap, loc)
     # label
-    R, A, LH, z0, N = 1.006, 2180/500, 900/500, .56, 120; v, f, uv = [], [], []
+    R, A, LH, z0, N = 1.006, 2180/500, 1060/500, .6, 120; v, f, uv = [], [], []
     for i in range(N+1):
         a = -math.pi/2 - A/2 + A*i/N + rot
         for k in (0, 1): v.append((R*math.cos(a), R*math.sin(a), z0+LH*k))
@@ -135,7 +135,7 @@ def product(slug):
     vial(j)
     area((-5, -3.5, 6), (0, 0, 1.2), 3, 300, '#fffaf4'); area((5.5, -2, 3), (0, 0, 1.4), 2.4, 110, '#f7f8ff', 5)
     area((-3, 3, 7), (-1, 7, 2.5), 6, 150, '#fffaf4')
-    camera((0, -13.5, 2.7), (0, 0, 1.5), 98, 800, 900); shoot('p-'+slug)
+    camera((0, -13.5, 2.9), (0, 0, 1.72), 90, 800, 900); shoot('p-'+slug)
 
 def gobo():
     """window light with soft leaf shadows"""

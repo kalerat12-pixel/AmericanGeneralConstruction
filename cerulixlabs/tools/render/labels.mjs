@@ -15,9 +15,9 @@ const html = j => `<style>
 @font-face{font-family:G;src:url(${fonts}familjen-grotesk-latin-wght-normal.woff2);font-weight:400 700}
 @font-face{font-family:M;src:url(${fonts}dm-mono-latin-400-normal.woff2)}
 @font-face{font-family:S;src:url(${fonts}instrument-serif-latin-400-italic.woff2);font-style:italic}
-*{box-sizing:border-box;margin:0}body{width:2180px;height:900px;background:#f7f4ee;color:#25221f;position:relative;overflow:hidden}
+*{box-sizing:border-box;margin:0}body{width:2180px;height:1060px;background:#f7f4ee;color:#25221f;position:relative;overflow:hidden}
 .strip{position:absolute;left:548px;top:0;bottom:0;width:26px;background:${j.color}}
-.f{position:absolute;left:640px;width:930px;top:62px;bottom:58px;display:flex;flex-direction:column}
+.f{position:absolute;left:640px;width:930px;top:72px;bottom:66px;display:flex;flex-direction:column}
 .logo{display:flex;gap:22px;align-items:center;font:700 92px/1 G;letter-spacing:-3px}.logo span{font-weight:400}
 .m i{display:block;width:26px;height:12px;border-radius:9px;margin-bottom:5px}
 hr{border:0;border-top:4px solid #25221f;opacity:.28;margin:30px 0 0}
@@ -29,7 +29,7 @@ h1{font:italic 400 200px/.92 S;letter-spacing:-3px;margin-top:auto;white-space:n
 </style><div class=strip></div><div class=f><div class=logo><div class=m>${mark}</div><div>Cerulix<span>Labs</span></div></div><hr>
 <h1>${j.name}</h1><div class=t>${j.type}</div><div class=s><b>${j.size}</b><small>Concept<br>design</small></div></div>
 <div class=side>DESIGN CONCEPT<br>Invented product.<br>Not for sale or use.</div>`;
-const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 2180, height: 900 } });
+const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 2180, height: 1060 } });
 writeFileSync(path.join(out, 'l.html'), ''); await pg.goto(pathToFileURL(path.join(out, 'l.html')).href);
 for (const j of jobs) {
   await pg.setContent(html(j)); await pg.evaluate(() => document.fonts.ready);
