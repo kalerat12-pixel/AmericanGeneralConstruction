@@ -44,10 +44,10 @@ def arc(cx, cz, r, a0, a1, n=8):
     return [(cx+r*math.cos(math.radians(a0+(a1-a0)*i/n)), cz+r*math.sin(math.radians(a0+(a1-a0)*i/n))) for i in range(n+1)]
 
 def vial(j, loc=(0, 0, 0), rot=0):
-    s = j['slug']; H = 3.5
+    s = j['slug']; H = 3.38; N0 = .26  # N0: visible length of the glass neck
     glass = mat(s+'g', lin({'clear': '#fbfbf8', 'amber': '#a4632b'}[j['glass']]), .015, 1, 1.47)
-    outer = [(.001, 0)] + arc(.9, .1, .1, -90, 0) + [(1, H-.4)] + arc(.68, H-.4, .32, 0, 72, 12) + [(.62, H-.02), (.6, H+.06), (.6, H+.3)]
-    inner = [(.5, H+.3), (.5, H-.02), (.62, H-.12)] + arc(.62, H-.42, .29, 68, 0, 10) + [(.92, .24)] + arc(.8, .24, .12, 0, -90) + [(.001, .12)]
+    outer = [(.001, 0)] + arc(.9, .1, .1, -90, 0) + [(1, H-.4)] + arc(.68, H-.4, .32, 0, 72, 12) + [(.62, H-.02), (.6, H+.06), (.6, H+.25+N0)]
+    inner = [(.5, H+.25+N0), (.5, H-.02), (.62, H-.12)] + arc(.62, H-.42, .29, 68, 0, 10) + [(.92, .24)] + arc(.8, .24, .12, 0, -90) + [(.001, .12)]
     lathe(s+'gl', outer+inner, glass, loc)
     # freeze-dried powder: a softly uneven cake
     seg, rings, top = 72, 16, .47; import random; random.seed(s)
@@ -72,8 +72,8 @@ def vial(j, loc=(0, 0, 0), rot=0):
     pb.inputs['Emission Color'].default_value = lin(j['powder']); pb.inputs['Emission Strength'].default_value = .64
     me.materials.append(pm); o = bpy.data.objects.new(s+'pw', me); bpy.context.collection.objects.link(o); o.location = loc
     # stopper, crimped metal collar, flip-off cap
-    lathe(s+'st', [(.001, H-.02), (.49, H-.02), (.49, H+.3), (.001, H+.3)], mat(s+'sm', lin('#8d8780'), .7), loc)
-    z = H+.05; metal = mat(s+'m', lin('#d9d5cf'), .3, metal=1)
+    lathe(s+'st', [(.001, H+N0-.07), (.49, H+N0-.07), (.49, H+.25+N0), (.001, H+.25+N0)], mat(s+'sm', lin('#8d8780'), .7), loc)
+    z = H+N0; metal = mat(s+'m', lin('#d9d5cf'), .3, metal=1)
     lathe(s+'cr', [(.6, z)] + arc(.66, z+.05, .05, -90, 0, 5) + [(.71, z+.09), (.71, z+.32)] + arc(.66, z+.32, .05, 0, 90, 5) + [(.3, z+.37)], metal, loc)
     cap = mat(s+'c', lin(j['color']), .36, coat=.25); z += .37
     lathe(s+'cap', [(.4, z), (.78, z)] + arc(.79, z+.05, .05, -90, 0, 5) + [(.84, z+.15)] + arc(.78, z+.15, .06, 0, 90, 6) + [(.6, z+.21), (.57, z+.19), (.001, z+.19)], cap, loc)
@@ -135,7 +135,7 @@ def product(slug):
     vial(j)
     area((-5, -3.5, 6), (0, 0, 1.2), 3, 300, '#fffaf4'); area((5.5, -2, 3), (0, 0, 1.4), 2.4, 110, '#f7f8ff', 5)
     area((-3, 3, 7), (-1, 7, 2.5), 6, 150, '#fffaf4')
-    camera((0, -13.5, 2.9), (0, 0, 1.72), 90, 800, 900); shoot('p-'+slug)
+    camera((0, -13.5, 2.9), (0, 0, 1.76), 89, 800, 900); shoot('p-'+slug)
 
 def gobo():
     """window light with soft leaf shadows"""
