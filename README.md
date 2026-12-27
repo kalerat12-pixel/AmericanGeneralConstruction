@@ -29,3 +29,7 @@ This repo is set up to be served directly from the `main` branch root via GitHub
 Energy storefront). It is unrelated to this construction site and is not served
 by GitHub Pages; see [`lifting4gains/README.md`](lifting4gains/README.md) to run
 or deploy it.
+
+`cerulixlabs/` — a separate static storefront (CerulixLabs, topical peptide
+skincare). Also unrelated to the construction site; see
+[`cerulixlabs/README.md`](cerulixlabs/README.md).
