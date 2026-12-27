@@ -28,7 +28,7 @@ await Promise.all([
     await p.click('[data-cat=rhythm]'); ok('filter by concern', await p.locator('.card').count() === 6); await p.click('[data-cat=all]');
     await p.selectOption('#sort', 'up'); const prices = (await p.locator('.card .price').allInnerTexts()).map(t => +t.replace(/[^\d.]/g, '')); ok('sort by price', prices.every((n, i) => !i || prices[i - 1] <= n)); await p.selectOption('#sort', 'featured');
     ok('sold out card has no add button', await p.locator('.card:has-text("Pallorine") [data-add]').count() === 0);
-    await p.click('.card:has-text("Cyrenth") .btn'); ok('card adds to cart', (await p.locator('dialog#bag[open]').innerText()).includes('50mg')); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForSelector('.card');
+    await p.click('.card:has-text("Cyrenth") .btn'); ok('card adds to cart', (await p.locator('dialog#bag[open]').innerText()).includes('100mg')); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForSelector('.card');
     await p.click('.card:has-text("Cyrenth") [data-size="100mg"]'); await p.waitForSelector('.pdp'); ok('size chip preselects', await p.isChecked('input[value="100mg"]'));
     await p.click('[data-d="1"]'); ok('price and free bottles update', (await p.innerText('#total')).includes('$136.00') && (await p.innerText('#gift')).includes('+2 free'));
     await p.click('#addBtn'); ok('bag opens with pair', await p.locator('#bag[open]').count() === 1 && (await p.innerText('.tot')).includes('$136.00') && await p.innerText('#bagCount') === '4');
@@ -38,7 +38,7 @@ await Promise.all([
     await p.reload(); await p.waitForSelector('.pdp'); ok('bag survives reload', await p.innerText('#bagCount') === '7');
     await p.click('.stage .save'); await go(p, 'saved'); ok('saved item listed', await p.locator('.card').count() === 1);
     await go(p, 'pallorine'); ok('sold out cannot be bought', await p.locator('#addBtn').count() === 0);
-    await p.evaluate(() => localStorage.setItem('cerulix.bag', '[{"slug":"cyrenth","size":"50mg","qty":9999,"price":0},{"slug":"nope"},null]')); await p.reload(); ok('tampered bag is cleaned', await p.innerText('#bagCount') === '20');
+    await p.evaluate(() => localStorage.setItem('cerulix.bag', '[{"slug":"cyrenth","size":"100mg","qty":9999,"price":0},{"slug":"nope"},null]')); await p.reload(); ok('tampered bag is cleaned', await p.innerText('#bagCount') === '20');
     await go(p, 'faq'); await p.click('#searchBtn'); ok('search opens from any page', await p.evaluate(() => document.activeElement.id === 'q'));
     await p.click('#finderBtn'); await p.click('[data-goal=structural]'); ok('finder suggests three', await p.locator('.mini li').count() === 3); await p.click('.mini a >> nth=0'); ok('finder closes on pick', await p.waitForFunction(() => !document.getElementById('finder').open, null, { timeout: 3000 }).then(() => true, () => false));
     await go(p, 'contact'); await p.click('form .btn'); ok('empty form explains', (await p.innerText('#err')).includes('Your name'));
