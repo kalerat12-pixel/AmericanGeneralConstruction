@@ -30,6 +30,6 @@ Energy storefront). It is unrelated to this construction site and is not served
 by GitHub Pages; see [`lifting4gains/README.md`](lifting4gains/README.md) to run
 or deploy it.
 
-`cerulixlabs/` — a separate static storefront (CerulixLabs, topical peptide
-skincare). Also unrelated to the construction site; see
+`cerulixlabs/` — a storefront design concept (CerulixLabs) with fictional
+products and no checkout. Also unrelated to the construction site; see
 [`cerulixlabs/README.md`](cerulixlabs/README.md).

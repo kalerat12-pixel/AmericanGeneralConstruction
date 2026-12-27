@@ -1,4 +1,4 @@
-"""Step 2: renders the bottles with Blender's Python module (pip install bpy).
+"""Step 2: renders the vials with Blender's Python module (pip install bpy).
 python render.py <dir from step 1> product <slug,slug|all>   or   hero | heromobile | pair
 """
 import bpy, json, math, sys, os
@@ -43,38 +43,50 @@ def lathe(name, prof, m, loc, seg=96, ribs=0):
 def arc(cx, cz, r, a0, a1, n=8):
     return [(cx+r*math.cos(math.radians(a0+(a1-a0)*i/n)), cz+r*math.sin(math.radians(a0+(a1-a0)*i/n))) for i in range(n+1)]
 
-def bottle(j, loc=(0, 0, 0), rot=0):
-    s = j['slug']; H = 2.62
-    tint = {'clear': '#fbfbf8', 'frost': '#f6f3ee', 'amber': '#a4632b'}[j['glass']]
-    glass = mat(s+'g', lin(tint), .32 if j['glass'] == 'frost' else .015, 1, 1.47)
-    outer = [(.001, 0)] + arc(.9, .1, .1, -90, 0) + [(1, H-.34)] + arc(.66, H-.34, .34, 0, 80, 12) + [(.5, H+.04), (.46, H+.1), (.46, H+.42)]
-    inner = [(.40, H+.42), (.40, H+.04), (.56, H-.09)] + arc(.6, H-.36, .3, 70, 0, 10) + [(.9, .26)] + arc(.8, .26, .1, 0, -90) + [(.001, .16)]
+def vial(j, loc=(0, 0, 0), rot=0):
+    s = j['slug']; H = 2.95
+    glass = mat(s+'g', lin({'clear': '#fbfbf8', 'amber': '#a4632b'}[j['glass']]), .015, 1, 1.47)
+    outer = [(.001, 0)] + arc(.9, .1, .1, -90, 0) + [(1, H-.4)] + arc(.68, H-.4, .32, 0, 72, 12) + [(.62, H-.02), (.6, H+.06), (.6, H+.3)]
+    inner = [(.5, H+.3), (.5, H-.02), (.62, H-.12)] + arc(.62, H-.42, .29, 68, 0, 10) + [(.92, .24)] + arc(.8, .24, .12, 0, -90) + [(.001, .12)]
     lathe(s+'gl', outer+inner, glass, loc)
-    top = H-.47
-    liq = mat(s+'l', lin(j['liquid']), .05, .2, 1.36)
-    b = liq.node_tree.nodes['Principled BSDF']; b.inputs['Emission Color'].default_value = lin(j['liquid']); b.inputs['Emission Strength'].default_value = .34
-    lathe(s+'li', [(.001, .155)] + arc(.8, .255, .104, -90, 0) + [(.905, top), (.001, top)], liq, loc)
-    # collar and rubber bulb
-    cap = mat(s+'c', lin(j['color']), .42, coat=.15); bulb = mat(s+'b', lin('#e9e4db'), .55)
-    if j['glass'] == 'amber': bulb = mat(s+'b2', lin('#2e2925'), .5)
-    z = H+.09
-    lathe(s+'co', [(.56, z)] + [(.6, z+.03), (.6, z+.5)] + arc(.55, z+.5, .05, 0, 90, 5) + [(.36, z+.55)], cap, loc, 160, 1)
-    zb = z+.55
-    lathe(s+'bu', [(.35, zb), (.36, zb+.05), (.31, zb+.1), (.33, zb+.2), (.34, zb+.42)] + arc(.0, zb+.5, .33, 5, 89, 12), bulb, loc)
-    # dropper tube
-    lathe(s+'dt', [(.09, .5), (.1, .7), (.1, H+.3)], mat(s+'t', lin('#ffffff'), .02, 1, 1.45), loc, 32)
+    # freeze-dried powder: a softly uneven cake
+    seg, rings, top = 72, 16, .43; import random; random.seed(s)
+    ph = [random.uniform(0, 6.28) for _ in range(6)]
+    hgt = lambda x, y: top + .035*math.sin(3*x+ph[0])*math.cos(2.6*y+ph[1]) + .018*math.sin(8*x+ph[2]+3*y) + .012*math.sin(15*y+ph[3]) + .008*math.sin(27*x+ph[4])*math.sin(23*y+ph[5])
+    v = [(0, 0, hgt(0, 0))]; f = []
+    for r in range(1, rings+1):
+        for i in range(seg):
+            t = 2*math.pi*i/seg; x, y = .9*r/rings*math.cos(t), .9*r/rings*math.sin(t); v.append((x, y, hgt(x, y)))
+    for i in range(seg): f.append((0, 1+i, 1+(i+1) % seg))
+    for r in range(rings-1):
+        for i in range(seg): n = (i+1) % seg; f.append((1+r*seg+i, 1+(r+1)*seg+i, 1+(r+1)*seg+n, 1+r*seg+n))
+    last = 1+(rings-1)*seg
+    for rr, zz in ((.9, .27), (.8, .14)):
+        k = len(v); v += [(rr*math.cos(2*math.pi*i/seg), rr*math.sin(2*math.pi*i/seg), zz) for i in range(seg)]
+        for i in range(seg): n = (i+1) % seg; f.append((last+i, k+i, k+n, last+n))
+        last = k
+    f.append(tuple(last+i for i in range(seg))[::-1])
+    me = bpy.data.meshes.new(s+'pw'); me.from_pydata(v, [], f)
+    for q in me.polygons: q.use_smooth = len(q.vertices) < 5
+    pm = mat(s+'pm', lin(j['powder']), .95, bump=.5); pb = pm.node_tree.nodes['Principled BSDF']
+    pb.inputs['Emission Color'].default_value = lin(j['powder']); pb.inputs['Emission Strength'].default_value = .64
+    me.materials.append(pm); o = bpy.data.objects.new(s+'pw', me); bpy.context.collection.objects.link(o); o.location = loc
+    # stopper, crimped metal collar, flip-off cap
+    lathe(s+'st', [(.001, H-.02), (.49, H-.02), (.49, H+.3), (.001, H+.3)], mat(s+'sm', lin('#8d8780'), .7), loc)
+    z = H+.05; metal = mat(s+'m', lin('#d9d5cf'), .3, metal=1)
+    lathe(s+'cr', [(.6, z)] + arc(.66, z+.05, .05, -90, 0, 5) + [(.71, z+.09), (.71, z+.32)] + arc(.66, z+.32, .05, 0, 90, 5) + [(.3, z+.37)], metal, loc)
+    cap = mat(s+'c', lin(j['color']), .36, coat=.25); z += .37
+    lathe(s+'cap', [(.4, z), (.78, z)] + arc(.79, z+.05, .05, -90, 0, 5) + [(.84, z+.15)] + arc(.78, z+.15, .06, 0, 90, 6) + [(.6, z+.21), (.57, z+.19), (.001, z+.19)], cap, loc)
     # label
-    R, A, LH, z0, N = 1.006, 2180/500, 1.8, .24, 120
-    LH = 900/500; v, f, uv = [], [], []
+    R, A, LH, z0, N = 1.006, 2180/500, 900/500, .56, 120; v, f, uv = [], [], []
     for i in range(N+1):
         a = -math.pi/2 - A/2 + A*i/N + rot
         for k in (0, 1): v.append((R*math.cos(a), R*math.sin(a), z0+LH*k))
     for i in range(N): f.append((2*i, 2*i+2, 2*i+3, 2*i+1))
     me = bpy.data.meshes.new(s+'lab'); me.from_pydata(v, [], f); u = me.uv_layers.new()
-    for p in me.polygons:
-        p.use_smooth = True
-        for li in p.loop_indices:
-            vi = me.loops[li].vertex_index; u.data[li].uv = ((vi//2)/N, vi % 2)
+    for q in me.polygons:
+        q.use_smooth = True
+        for li in q.loop_indices: vi = me.loops[li].vertex_index; u.data[li].uv = ((vi//2)/N, vi % 2)
     o = bpy.data.objects.new(s+'lab', me); bpy.context.collection.objects.link(o); o.location = loc
     m = mat(s+'lm', (1, 1, 1, 1), .62); t = m.node_tree.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(f'{D}/label-{s}.png')
     m.node_tree.links.new(t.outputs[0], m.node_tree.nodes['Principled BSDF'].inputs['Base Color']); me.materials.append(m)
@@ -120,10 +132,10 @@ def product(slug):
     box((0, 7, 2), (40, .2, 30), wall)
     stone = mat('p', lin(mix(j['color'], '#e6e0d8', .34)), .8, bump=.12)
     box((0, .35, -1.5), (3.6, 3.6, 3), stone, math.radians(45), .035)
-    bottle(j)
+    vial(j)
     area((-5, -3.5, 6), (0, 0, 1.2), 3, 300, '#fffaf4'); area((5.5, -2, 3), (0, 0, 1.4), 2.4, 110, '#f7f8ff', 5)
     area((-3, 3, 7), (-1, 7, 2.5), 6, 150, '#fffaf4')
-    camera((0, -13.5, 2.9), (0, 0, 1.68), 92, 800, 900); shoot('p-'+slug)
+    camera((0, -13.5, 2.7), (0, 0, 1.5), 98, 800, 900); shoot('p-'+slug)
 
 def gobo():
     """window light with soft leaf shadows"""
@@ -151,7 +163,7 @@ def scene(mobile=False):
     st = mat('s1', lin('#c4bbb0'), .8, bump=.16); st2 = mat('s2', lin('#aaa095'), .82, bump=.16); st3 = mat('s3', lin('#e6e1da'), .8, bump=.1)
     box((0, .2, -.1), (3.4, 2.7, .8), st3, .12); box((-2.6, 1.5, .1), (2.7, 2.6, 1.2), st, -.1); box((2.5, 1.5, -.1), (2.8, 2.6, .8), st2, -.06)
     bpy.ops.mesh.primitive_uv_sphere_add(radius=.5, segments=96, ring_count=48, location=(3.1, -1.1, 0)); o = bpy.context.object; o.data.materials.append(st3); bpy.ops.object.shade_smooth()
-    bottle(JOBS['copper-peptide'], (-2.35, 1.5, .7), .1); bottle(JOBS['hexapeptide-8'], (0, 0, .3), 0); bottle(JOBS['vitamin-c-15'], (2.35, 1.5, .3), -.1)
+    vial(JOBS['cyrenth'], (-2.35, 1.5, .7), .1); vial(JOBS['velorin'], (0, 0, .3), 0); vial(JOBS['ondraxis'], (2.35, 1.5, .3), -.1)
     gobo(); area((-6, -7, 6), (0, 0, 1.5), 5, 260, '#fffaf4')
     if mobile: camera((0, -26, 4.2), (0, 0, 2.55), 92, 1080, 1160); shoot('hero-mobile')
     else: camera((-4.4, -30, 4.2), (-4.4, 0, 2.05), 62, 1980, 720); shoot('hero')
@@ -160,7 +172,7 @@ def pair():
     reset('#f6f4f1', .5)
     box((0, 5, 2), (60, .2, 40), mat('w', lin('#d3ccc3'), .92, bump=.05)); box((0, 0, -.6), (60, 30, .2), mat('f', lin('#c9c1b7'), .85, bump=.05))
     box((0, .3, -.2), (5.4, 2.9, .6), mat('s', lin('#e6e1da'), .8, bump=.1), -.05)
-    bottle(JOBS['matrix-duo'], (-1.25, .1, .1), .06); bottle(JOBS['matrix-duo'], (1.25, .1, .1), -.06)
+    vial(JOBS['velorin'], (-1.25, .1, .1), .06); vial(JOBS['velorin'], (1.25, .1, .1), -.06)
     gobo(); area((-6, -7, 6), (0, 0, 1.5), 5, 260, '#fffaf4'); camera((0, -17, 3), (0, 0, 1.75), 66, 1200, 1000); shoot('pair')
 
 if MODE == 'product':

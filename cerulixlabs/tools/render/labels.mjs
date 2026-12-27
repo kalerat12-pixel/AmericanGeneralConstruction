@@ -1,4 +1,4 @@
-// Step 1: draws every bottle label as a flat PNG (needs Playwright + Chromium).
+// Step 1: draws every vial label as a flat PNG (needs Playwright + Chromium).
 // node labels.mjs <outDir>
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -8,8 +8,7 @@ import { PRODUCTS, CATEGORIES } from '../../js/catalog.js';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const out = path.resolve(process.argv[2] ?? 'out'); mkdirSync(out, { recursive: true });
 const fonts = pathToFileURL(fileURLToPath(new URL('../../fonts/', import.meta.url))).href;
-const jobs = PRODUCTS.map(p => ({ slug: p.slug, name: p.name, type: p.type, size: p.sizes[0].label, inci: p.inci,
-  glass: p.glass, liquid: p.liquid, color: CATEGORIES.find(c => c.id === p.cat).color, cat: p.cat }));
+const jobs = PRODUCTS.map(p => ({ slug: p.slug, name: p.name, type: p.type, size: p.sizes[0].label, glass: p.glass, powder: p.powder, color: CATEGORIES.find(c => c.id === p.cat).color, cat: p.cat }));
 writeFileSync(path.join(out, 'jobs.json'), JSON.stringify(jobs));
 const mark = CATEGORIES.map((c, i) => `<i style="background:${c.color};margin-left:${[0, 15, 22, 15, 0][i]}px"></i>`).join('');
 const html = j => `<style>
@@ -28,8 +27,8 @@ h1{font:italic 400 200px/.92 S;letter-spacing:-3px;margin-top:auto;white-space:n
 .s small{font:400 32px/1.25 M;text-align:right;opacity:.75}
 .side{position:absolute;left:1690px;top:70px;width:420px;font:400 26px/1.45 M;opacity:.7}
 </style><div class=strip></div><div class=f><div class=logo><div class=m>${mark}</div><div>Cerulix<span>Labs</span></div></div><hr>
-<h1>${j.name}</h1><div class=t>${j.type}</div><div class=s><b>${j.size}</b><small>For external<br>use only</small></div></div>
-<div class=side>INGREDIENTS<br>${j.inci}</div>`;
+<h1>${j.name}</h1><div class=t>${j.type}</div><div class=s><b>${j.size}</b><small>Concept<br>design</small></div></div>
+<div class=side>DESIGN CONCEPT<br>Invented product.<br>Not for sale or use.</div>`;
 const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 2180, height: 900 } });
 writeFileSync(path.join(out, 'l.html'), ''); await pg.goto(pathToFileURL(path.join(out, 'l.html')).href);
 for (const j of jobs) {
