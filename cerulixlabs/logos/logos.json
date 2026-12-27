@@ -1,0 +1,52 @@
+[
+ {
+  "file": "01-helix-bars",
+  "name": "Helix bars",
+  "idea": "Five bars that lean into a C and read as one turn of a helix. The closest to your current logo."
+ },
+ {
+  "file": "02-drop",
+  "name": "The drop",
+  "idea": "An open C holding a single teal drop. Friendly, simple, works tiny."
+ },
+ {
+  "file": "03-vial",
+  "name": "The vial",
+  "idea": "Your product drawn as an icon, half filled. Says what the shop is at a glance."
+ },
+ {
+  "file": "04-double-helix",
+  "name": "Double helix",
+  "idea": "Two strands crossing once, with a soft serif name. Editorial and a little scientific."
+ },
+ {
+  "file": "05-hex",
+  "name": "Open hexagon",
+  "idea": "A molecule ring with one side left open, which makes it a C. Clean and technical."
+ },
+ {
+  "file": "06-strand-x",
+  "name": "Strand X",
+  "idea": "All type, no symbol. The x is drawn as two crossing strands and becomes the icon."
+ },
+ {
+  "file": "07-eclipse",
+  "name": "Eclipse",
+  "idea": "Teal and stone discs overlapping, like two solutions meeting. Calm and premium."
+ },
+ {
+  "file": "08-tile",
+  "name": "CL tile",
+  "idea": "An L tucked inside a C on a deep teal tile. Built to be an app icon or profile picture."
+ },
+ {
+  "file": "09-tide",
+  "name": "Tide",
+  "idea": "Cerulean means sky blue, so this one is a small sea under a pale sun. The warmest of the ten."
+ },
+ {
+  "file": "10-seal",
+  "name": "The seal",
+  "idea": "A round stamp for lids, stickers and packaging tape. Best paired with one of the simpler ones."
+ }
+]
