@@ -16,9 +16,9 @@ const W = '#f3efe8';
 
 export const PRODUCTS = [
   p('R(3)', 'R(3)', 'Triple lattice compound', 'structural', 'clear', W, [['10mg', 82]], 'The house favorite. Velorin was the first name sketched for the range and set the tone for everything after it.', { pick: true }),
-  p('cyrenth', 'Cyrenth', 'Tidal phase compound', 'cellular', 'clear', '#8fb0bf', [['50mg', 44], ['100mg', 68]], 'A pale blue powder under a mist cap, drawn to look like sea ice in a jar.', { pick: true }),
-  p('cx-amara', 'Cx-Amara', 'Folded ribbon compound', 'structural', 'clear', W, [['5mg', 50], ['10mg', 78]], 'Two letters, a hyphen and a soft landing. Cx-Amara exists because the label needed a name with a gap in it.'),
-  p('sylphane', 'Sylphane', 'Whisper chain compound', 'signal', 'clear', W, [['5mg', 33], ['10mg', 48], ['30mg', 96]], 'The lightest name in the catalog, set in the lightest italic.'),
+  p('cyrenth', 'Cyrenth', 'Tidal phase compound', 'cellular', 'clear', '#8fb0bf', [['100mg', 68]], 'A pale blue powder under a mist cap, drawn to look like sea ice in a jar.', { pick: true }),
+  p('cx-amara', 'Cx-Amara', 'Folded ribbon compound', 'structural', 'clear', W, [['10mg', 78]], 'Two letters, a hyphen and a soft landing. Cx-Amara exists because the label needed a name with a gap in it.'),
+  p('sylphane', 'Sylphane', 'Whisper chain compound', 'signal', 'clear', W, [['10mg', 48]], 'The lightest name in the catalog, set in the lightest italic.'),
   p('talvex-blend', 'Talvex Blend', 'Four part lattice blend', 'structural', 'clear', '#b9a4a0', [['50mg/10mg', 138]], 'Four inventions in one vial. It has the longest label in the range, which is exactly why it is here.', { parts: 'Velorin + Cx-Amara + Brenolith + Kestrine', bogo: false }),
   p('ondraxis', 'Ondraxis', 'Deep current coenzyme', 'cellular', 'amber', '#e2c79a', [['1000mg', 172]], 'Amber glass, a cool cap and one big round number.'),
   p('emberwyn-duo', 'Emberwyn Duo', 'Paired motion blend', 'kinetic', 'clear', W, [['10mg/10mg', 94]], 'A matched pair, poured in equal parts. Neither half is real.', { parts: 'Embrith + Ferrowyn', pick: true, bogo: false }),
