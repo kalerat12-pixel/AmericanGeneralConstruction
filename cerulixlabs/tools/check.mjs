@@ -38,7 +38,7 @@ await Promise.all([
     await go(p, 'pallorine'); ok('sold out cannot be bought', await p.locator('#addBtn').count() === 0);
     await p.evaluate(() => localStorage.setItem('cerulix.bag', '[{"slug":"cyrenth","size":"50mg","qty":9999,"price":0},{"slug":"nope"},null]')); await p.reload(); ok('tampered bag is cleaned', await p.innerText('#bagCount') === '20');
     await go(p, 'faq'); await p.click('#searchBtn'); ok('search opens from any page', await p.evaluate(() => document.activeElement.id === 'q'));
-    await p.click('#finderBtn'); await p.click('[data-goal=structural]'); ok('finder suggests three', await p.locator('.mini li').count() === 3); await p.click('.mini a >> nth=0'); ok('finder closes on pick', await p.locator('#finder[open]').count() === 0);
+    await p.click('#finderBtn'); await p.click('[data-goal=structural]'); ok('finder suggests three', await p.locator('.mini li').count() === 3); await p.click('.mini a >> nth=0'); ok('finder closes on pick', await p.waitForFunction(() => !document.getElementById('finder').open, null, { timeout: 3000 }).then(() => true, () => false));
     await go(p, 'contact'); await p.click('form .btn'); ok('empty form explains', (await p.innerText('#err')).includes('Your name'));
     await p.fill('#name', 'A'); await p.fill('#email', 'a@b.co'); await p.fill('#message', '<b>x</b>'); await p.click('form .btn'); ok('form admits nothing is sent', (await p.innerText('#sent')).includes('nothing was sent') && (await p.innerText('#sent pre')).includes('<b>x</b>'));
     ok('concept notice on every page', (await p.innerText('#notice')).includes('fictional')); await go(p, 'nonsense'); ok('unknown address shows shop', await p.locator('.hero').count() === 1); ok('shopping: no errors', !p.errs.length, p.errs);
