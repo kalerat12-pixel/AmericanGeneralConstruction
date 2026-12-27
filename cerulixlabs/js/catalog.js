@@ -15,7 +15,7 @@ const p = (slug, name, type, cat, glass, powder, sizes, about, extra = {}) =>
 const W = '#f3efe8';
 
 export const PRODUCTS = [
-  p('R(3)', 'R(3)', 'Triple lattice compound', 'structural', 'clear', W, [['10mg', 82]], 'The house favorite. Velorin was the first name sketched for the range and set the tone for everything after it.', { pick: true }),
+  p('velorin', 'Velorin', 'Triple lattice compound', 'structural', 'clear', W, [['10mg', 82]], 'The house favorite. Velorin was the first name sketched for the range and set the tone for everything after it.', { pick: true }),
   p('cyrenth', 'Cyrenth', 'Tidal phase compound', 'cellular', 'clear', '#8fb0bf', [['100mg', 68]], 'A pale blue powder under a mist cap, drawn to look like sea ice in a jar.', { pick: true }),
   p('cx-amara', 'Cx-Amara', 'Folded ribbon compound', 'structural', 'clear', W, [['10mg', 78]], 'Two letters, a hyphen and a soft landing. Cx-Amara exists because the label needed a name with a gap in it.'),
   p('sylphane', 'Sylphane', 'Whisper chain compound', 'signal', 'clear', W, [['10mg', 48]], 'The lightest name in the catalog, set in the lightest italic.'),
