@@ -10,7 +10,7 @@ npm test         # end-to-end checks (needs Playwright; set AXE=<path to axe-cor
 | To change | Edit |
 | --- | --- |
 | Invented products, prices, sizes | `js/catalog.js` |
-| Offer end date, banners | `js/config.js` |
+| Slogan, offer end date, banners | `js/config.js` |
 | Text pages | `js/pages.js` |
 | Colors, type, layout | `css/site.css` (variables at the top) |
 

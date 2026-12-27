@@ -60,7 +60,7 @@ function shop() {
   <section class="hero" aria-labelledby="heroTitle">
     <picture><source media="(max-width:760px)" srcset="img/hero-mobile.webp"><img src="img/hero.webp" width="1980" height="720" alt="Three CerulixLabs vials on stone blocks, with soft leaf shadows on the wall behind them" fetchpriority="high"></picture>
     ${live ? '<a class="badge" href="#offer"><span>Buy 1,<br>Get 1<br>FREE</span></a>' : ''}
-    <div class="copy"><h1 id="heroTitle"><span>Invented Compounds</span> Bottled Beautifully</h1>
+    <div class="copy"><h1 id="heroTitle"><span>${CONFIG.slogan[0]}</span> ${CONFIG.slogan[1]}</h1>
       <div class="sub"><p class="lead">32 fictional vials. Five color families.</p>
       <p class="fine">${live ? `Same vial, same size. Through ${store.offerEndsText()}. Blends excluded.` : 'A storefront design concept.'}</p>
       <ul class="trust"><li>${icon('drop')}Clear Or<br>Amber Glass</li><li>${icon('list')}Five Color<br>Families</li><li>${icon('info')}Design<br>Concept</li></ul></div></div>
@@ -217,7 +217,7 @@ function frame() {
   } else $('#marquee').hidden = true;
   $('#learnMenu').innerHTML = LEARN.map(l => `<a href="#${l}">${PAGES[l].nav}</a>`).join('');
   const col = (title, links) => `<div><h2>${title}</h2>${links.map(([h, t]) => `<a href="#${h}">${t}</a>`).join('')}</div>`, nav = ids => ids.map(i => [i, PAGES[i].nav]);
-  $('#footer').innerHTML = `<div class="cols"><div class="id"><a class="logo" href="#shop" aria-label="CerulixLabs home">${mark('-light')}</a><div class="use"><h2>${icon('info')}Design concept</h2><p>CerulixLabs is a fictional brand. The compounds, prices and offers are invented, nothing here is for sale, and no real drug, supplement or chemical is shown.</p></div></div>
+  $('#footer').innerHTML = `<div class="cols"><div class="id"><a class="logo" href="#shop" aria-label="CerulixLabs home">${mark('-light')}</a><p class="slogan">${CONFIG.slogan.join(' ')}</p><div class="use"><h2>${icon('info')}Design concept</h2><p>CerulixLabs is a fictional brand. The compounds, prices and offers are invented, nothing here is for sale, and no real drug, supplement or chemical is shown.</p></div></div>
     ${col('Products', [['shop', 'All products'], ...(live ? [['offer', 'Buy one, get one']] : []), ['wholesale', 'Wholesale']])}${col('Company', [['contact', 'Contact'], ['saved', 'Saved items']])}${col('Learn', nav(LEARN))}${col('Support', nav(['faq']))}${col('Legal', nav(['privacy', 'disclaimer']))}</div>
     <div class="base"><p class="pay">Shown as ${CONFIG.payments.map(p => `<span>${p}</span>`).join('')}</p><p>${icon('info')}Checkout is switched off</p></div>
     <p class="legal">© ${new Date().getFullYear()} ${CONFIG.brand}. ${CONFIG.concept}</p>`;
