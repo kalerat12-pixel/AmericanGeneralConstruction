@@ -12,7 +12,7 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const cat = id => CATEGORIES.find(c => c.id === id);
 const firstInStock = p => p.sizes.find(s => s.stock);
 const photo = p => `img/products/${p.slug}.webp`;
-const mark = `<span class="mark">${CATEGORIES.map(c => `<i style="background:${c.color}"></i>`).join('')}</span><span class="word"><b>Cerulix</b>Labs</span>`;
+const mark = (light = '') => `<img src="img/logo${light}.svg" width="403" height="104" alt="">`;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 const view = $('#view');
@@ -209,7 +209,7 @@ function paintFinder(goal) {
 
 /* ---------- page frame ---------- */
 function frame() {
-  $('[data-mark]').innerHTML = mark; $('#announcement').textContent = CONFIG.announcement; $('#notice').textContent = CONFIG.concept;
+  $('[data-mark]').innerHTML = mark(); $('#announcement').textContent = CONFIG.announcement; $('#notice').textContent = CONFIG.concept;
   const live = store.offerLive();
   if (live) {
     const row = `<span class="chip dark"><i></i>BOGO is live</span><span>A free twin for your vial</span><a class="chip" href="#offer">Buy <b>1</b> get <b>1</b> free →</a>${['Blends excluded', 'No minimum order', 'Same product, same size', 'Repeats on every pair', 'No code needed'].map(t => `<span>${t}</span>`).join('')}`;
@@ -217,7 +217,7 @@ function frame() {
   } else $('#marquee').hidden = true;
   $('#learnMenu').innerHTML = LEARN.map(l => `<a href="#${l}">${PAGES[l].nav}</a>`).join('');
   const col = (title, links) => `<div><h2>${title}</h2>${links.map(([h, t]) => `<a href="#${h}">${t}</a>`).join('')}</div>`, nav = ids => ids.map(i => [i, PAGES[i].nav]);
-  $('#footer').innerHTML = `<div class="cols"><div class="id"><a class="logo" href="#shop" aria-label="CerulixLabs home">${mark}</a><div class="use"><h2>${icon('info')}Design concept</h2><p>CerulixLabs is a fictional brand. The compounds, prices and offers are invented, nothing here is for sale, and no real drug, supplement or chemical is shown.</p></div></div>
+  $('#footer').innerHTML = `<div class="cols"><div class="id"><a class="logo" href="#shop" aria-label="CerulixLabs home">${mark('-light')}</a><div class="use"><h2>${icon('info')}Design concept</h2><p>CerulixLabs is a fictional brand. The compounds, prices and offers are invented, nothing here is for sale, and no real drug, supplement or chemical is shown.</p></div></div>
     ${col('Products', [['shop', 'All products'], ...(live ? [['offer', 'Buy one, get one']] : []), ['wholesale', 'Wholesale']])}${col('Company', [['contact', 'Contact'], ['saved', 'Saved items']])}${col('Learn', nav(LEARN))}${col('Support', nav(['faq']))}${col('Legal', nav(['privacy', 'disclaimer']))}</div>
     <div class="base"><p class="pay">Shown as ${CONFIG.payments.map(p => `<span>${p}</span>`).join('')}</p><p>${icon('info')}Checkout is switched off</p></div>
     <p class="legal">© ${new Date().getFullYear()} ${CONFIG.brand}. ${CONFIG.concept}</p>`;

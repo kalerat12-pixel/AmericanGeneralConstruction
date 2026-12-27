@@ -86,3 +86,11 @@ for i, l in enumerate(L, 1):
         p = 6; open(f'{OUT}/{n}{suffix}.svg', 'w').write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{-p} {-p} {w+2*p:.1f} {h+2*p}" role="img" aria-label="CerulixLabs">{body}</svg>\n')
     l['file'] = n
 json.dump([{k: l[k] for k in ('file', 'name', 'idea')} for l in L], open(f'{OUT}/logos.json', 'w'), indent=1)
+
+# The chosen logo (4) as used on the site: dark text, light text for the footer, and the browser tab icon
+l = L[3]; light = lambda s: s.replace(INK, '#f6f1e9').replace(TEAL, '#86bcb9')
+svg = lambda box, body: f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{box}">{body}</svg>\n'
+img = f'{OUT}/../img'
+box = f'18 -2 {l["w"]-16:.1f} 104'
+open(f'{img}/logo.svg', 'w').write(svg(box, l['body'])); open(f'{img}/logo-light.svg', 'w').write(svg(box, light(l['body'])))
+open(f'{img}/icon.svg', 'w').write(svg('0 0 100 100', f'<rect width="100" height="100" rx="27" fill="{INK}"/><g transform="translate(13 13) scale(.74)">{light(l["mark"])}</g>'))
