@@ -27,6 +27,8 @@ await Promise.all([
     await p.fill('#q', '<img src=x onerror=alert(1)>'); ok('no-match state', await p.locator('#results .empty').count() === 1); await p.click('[data-clear]');
     await p.click('[data-cat=rhythm]'); ok('filter by concern', await p.locator('.card').count() === 6); await p.click('[data-cat=all]');
     await p.selectOption('#sort', 'up'); const prices = (await p.locator('.card .price').allInnerTexts()).map(t => +t.replace(/[^\d.]/g, '')); ok('sort by price', prices.every((n, i) => !i || prices[i - 1] <= n)); await p.selectOption('#sort', 'featured');
+    ok('sold out card has no add button', await p.locator('.card:has-text("Pallorine") [data-add]').count() === 0);
+    await p.click('.card:has-text("Cyrenth") .btn'); ok('card adds to cart', (await p.locator('dialog#bag[open]').innerText()).includes('50mg')); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForSelector('.card');
     await p.click('.card:has-text("Cyrenth") [data-size="100mg"]'); await p.waitForSelector('.pdp'); ok('size chip preselects', await p.isChecked('input[value="100mg"]'));
     await p.click('[data-d="1"]'); ok('price and free bottles update', (await p.innerText('#total')).includes('$136.00') && (await p.innerText('#gift')).includes('+2 free'));
     await p.click('#addBtn'); ok('bag opens with pair', await p.locator('#bag[open]').count() === 1 && (await p.innerText('.tot')).includes('$136.00') && await p.innerText('#bagCount') === '4');

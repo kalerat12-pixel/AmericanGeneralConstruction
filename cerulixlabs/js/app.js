@@ -38,8 +38,8 @@ function card(p, i = 9) {
       <p class="type"><i></i>${p.type}</p>
       <div class="sizes">${p.sizes.map(s => s.stock ? `<a href="#${p.slug}" data-size="${s.label}" aria-label="${esc(p.name)}, ${s.label}">${s.label}</a>` : `<s aria-label="${s.label}, sold out">${s.label}</s>`).join('')}</div>
     </div>
-    <div class="act"><a class="btn" href="#${p.slug}" aria-label="View ${esc(p.name)}">${icon('file')}View</a>
-      ${open ? `<button type="button" class="quick" data-add="${p.slug}" data-label="${open.label}" aria-label="Add ${esc(p.name)} ${open.label} to bag">${icon('plus')}</button>` : ''}</div>
+    <div class="act">${open ? `<button type="button" class="btn" data-add="${p.slug}" data-label="${open.label}" aria-label="Add to cart: ${esc(p.name)}, ${open.label}">${icon('bag')}Add to cart</button>` : '<button type="button" class="btn" disabled>Sold out</button>'}
+      <a class="quick" href="#${p.slug}" aria-label="View ${esc(p.name)}" title="View details">${icon('file')}</a></div>
   </li>`;
 }
 const grid = list => `<ul class="grid">${list.map(card).join('')}</ul>`;
@@ -120,7 +120,7 @@ function product(p) {
     $('#qty').textContent = qty; const t = size.price * qty;
     $('#total').innerHTML = `<b>${usd(t)}</b>${bogo ? `<small>${usd(size.price / 2)} a vial</small>` : ''}`;
     if (bogo) $('#gift').innerHTML = `<b>+${qty} free.</b> ${qty === 1 ? `A matching ${size.label} vial is` : `${qty} matching ${size.label} vials are`} added for you, worth ${usd(t)}.`;
-    $('#addBtn').innerHTML = `${icon('bag')}Add to bag${bogo ? ` · ${qty} + ${qty} free` : ''}`;
+    $('#addBtn').innerHTML = `${icon('bag')}Add to cart${bogo ? ` · ${qty} + ${qty} free` : ''}`;
   };
   $$('input[name=size]').forEach(r => { r.onchange = () => { size = p.sizes.find(s => s.label === r.value); paint(); }; });
   $$('.step button').forEach(b => { b.onclick = () => { qty = Math.min(store.MAX_QTY, Math.max(1, qty + Number(b.dataset.d))); paint(); }; });
@@ -132,11 +132,11 @@ function product(p) {
 function offer() {
   const live = store.offerLive(), list = PRODUCTS.filter(p => store.hasBogo(p) && firstInStock(p));
   view.innerHTML = live ? `
-  <section class="offer"><div><h1>Buy one.<br>The second is on us.</h1><p class="lead">Pick any eligible vial and a matching one, same product and same size, goes in your bag free.</p>
+  <section class="offer"><div><h1>Buy one.<br>The second is on us.</h1><p class="lead">Pick any eligible vial and a matching one, same product and same size, goes in your cart free.</p>
     <ul class="how"><li><b>Yours</b>The vial you choose, at its usual price.</li><li><b>On us</b>Its twin, added automatically. No code.</li><li><b>Again</b>It repeats on every pair, with no minimum.</li></ul>
     <p class="fine">Through ${store.offerEndsText()}. Blends are excluded.</p></div><img src="img/pair.webp" width="1200" height="1000" alt="Two matching Velorin vials side by side on a stone block"></section>
   <section class="shop"><div class="shophead"><h2>${plural(list.length, 'eligible product')}</h2></div><ul class="deals">${list.map(p => { const s = firstInStock(p); return `
-    <li style="--c:${cat(p.cat).color};--t:${cat(p.cat).tint}"><a href="#${p.slug}" tabindex="-1" aria-hidden="true"><img src="${photo(p)}" width="800" height="900" alt="" loading="lazy"></a><div><h3><a href="#${p.slug}">${p.name}</a></h3><p>2 × ${s.label} for ${usd(s.price)}</p></div><p class="each"><b>${usd(s.price / 2)}</b> each</p><button type="button" class="btn slim" data-add="${p.slug}" data-label="${s.label}" aria-label="Add two ${esc(p.name)} ${s.label} to bag">Add pair</button></li>`; }).join('')}</ul></section>`
+    <li style="--c:${cat(p.cat).color};--t:${cat(p.cat).tint}"><a href="#${p.slug}" tabindex="-1" aria-hidden="true"><img src="${photo(p)}" width="800" height="900" alt="" loading="lazy"></a><div><h3><a href="#${p.slug}">${p.name}</a></h3><p>2 × ${s.label} for ${usd(s.price)}</p></div><p class="each"><b>${usd(s.price / 2)}</b> each</p><button type="button" class="btn slim" data-add="${p.slug}" data-label="${s.label}" aria-label="Add two ${esc(p.name)} ${s.label} to cart">Add pair</button></li>`; }).join('')}</ul></section>`
   : `<section class="text"><h1>This offer has ended</h1><p class="lead">Buy one, get one is not running at the moment.</p><p><a class="btn slim" href="#shop">See the collection</a></p></section>`;
 }
 
@@ -180,16 +180,16 @@ const bagEl = $('#bag');
 function paintBag() {
   const { lines, bottles, total, savings } = store.summary();
   $('#bagCount').textContent = bottles; $('#bagCount').hidden = !bottles;
-  $('#bagBtn').setAttribute('aria-label', bottles ? `Open bag, ${plural(bottles, 'vial')}` : 'Open bag');
+  $('#bagBtn').setAttribute('aria-label', bottles ? `Open cart, ${plural(bottles, 'vial')}` : 'Open cart');
   const n = store.savedItems().length; $('#savedCount').textContent = n; $('#savedCount').hidden = !n;
   $$('[data-save]').forEach(b => b.setAttribute('aria-pressed', store.isSaved(b.dataset.save)));
   const focus = bagEl.contains(document.activeElement) ? document.activeElement.dataset.k : null;
-  bagEl.innerHTML = `<div class="top"><h2 id="bagTitle">Your bag</h2><button type="button" class="round" data-close aria-label="Close bag">${icon('x')}</button></div>
+  bagEl.innerHTML = `<div class="top"><h2 id="bagTitle">Your cart</h2><button type="button" class="round" data-close aria-label="Close cart">${icon('x')}</button></div>
   ${lines.length ? `<ul class="lines">${lines.map(l => `<li style="--t:${cat(l.product.cat).tint}"><img src="${photo(l.product)}" alt="" width="800" height="900"><div><h3><a href="#${l.slug}">${l.product.name}</a></h3><p>${l.size} · ${usd(l.price)}</p>
       <div class="step"><button type="button" data-k="m-${l.slug}-${l.size}" data-line="${l.slug}" data-label="${l.size}" data-qty="${l.qty - 1}" aria-label="${l.qty === 1 ? 'Remove' : 'One fewer'} ${esc(l.product.name)}">${icon(l.qty === 1 ? 'x' : 'minus')}</button><output>${l.qty}</output><button type="button" data-k="p-${l.slug}-${l.size}" data-line="${l.slug}" data-label="${l.size}" data-qty="${l.qty + 1}" ${l.qty >= store.MAX_QTY ? 'disabled' : ''} aria-label="One more ${esc(l.product.name)}">${icon('plus')}</button></div>
       ${l.free ? `<p class="gift"><b>+${l.free} free</b> to match</p>` : ''}</div><b>${usd(l.total)}</b></li>`).join('')}</ul>
     <div class="sum">${savings ? `<p><span>Free vials</span><span>worth ${usd(savings)}</span></p>` : ''}<p><span>Shipping</span><span>Free</span></p><p class="tot"><span>Total</span><span>${usd(total)}</span></p><p class="err" id="payErr" role="alert"></p><button type="button" class="btn big" id="pay" data-k="pay">Check out</button><p class="fine">${CONFIG.concept}</p></div>`
-  : `<div class="empty"><h3>Your bag is empty</h3><p>${store.offerLive() ? 'Add an eligible vial and its twin comes free.' : 'Everything you add will wait for you here.'}</p><button type="button" class="btn slim" data-close>Keep browsing</button></div>`}`;
+  : `<div class="empty"><h3>Your cart is empty</h3><p>${store.offerLive() ? 'Add an eligible vial and its twin comes free.' : 'Everything you add will wait for you here.'}</p><button type="button" class="btn slim" data-close>Keep browsing</button></div>`}`;
   if (focus) ($(`[data-k="${CSS.escape(focus)}"]:not(:disabled)`, bagEl) ?? $('[data-close]', bagEl)).focus();
 }
 function openBag() { paintBag(); if (!bagEl.open) bagEl.showModal(); }

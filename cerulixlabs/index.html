@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CerulixLabs storefront concept</title>
-<meta name="claude:search" content="A storefront design concept for a fictional brand of glass vials. Visitors filter and search 32 invented products by color family, save favorites, open product pages and try a buy one get one bag. Checkout is switched off and nothing is for sale. Neutral stone, clay and sage look with 3D rendered vials. Also known as an ecommerce mockup or landing page concept.">
+<meta name="claude:search" content="A storefront design concept for a fictional brand of glass vials. Visitors filter and search 32 invented products by color family, save favorites, open product pages and try a buy one get one cart. Checkout is switched off and nothing is for sale. Neutral stone, clay and sage look with 3D rendered vials. Also known as an ecommerce mockup or landing page concept.">
 <meta name="robots" content="noindex">
 <meta name="description" content="A storefront design concept with 32 fictional vials in five color families. Nothing is for sale.">
 <meta name="theme-color" content="#f6f5f2">
@@ -33,14 +33,14 @@
   </nav>
   <div class="tools">
     <button class="round" type="button" id="searchBtn" aria-label="Search products"><svg><use href="#i-search"/></svg></button>
-    <button class="round" type="button" id="bagBtn" aria-label="Open bag"><svg><use href="#i-bag"/></svg><b id="bagCount" hidden></b></button>
+    <button class="round" type="button" id="bagBtn" aria-label="Open cart"><svg><use href="#i-bag"/></svg><b id="bagCount" hidden></b></button>
     <a class="pill" href="#saved" aria-label="Saved products"><svg><use href="#i-heart"/></svg><span>Saved</span><b id="savedCount" hidden></b></a>
   </div>
 </header>
 <main id="view" tabindex="-1"><noscript><p style="padding:40px;text-align:center">This shop needs JavaScript to show its products.</p></noscript></main>
 <footer id="footer"></footer>
 <button class="fab" type="button" id="finderBtn" aria-label="Find a vial"><svg><use href="#i-chat"/></svg><span>Find a vial</span></button>
-<div class="storage" id="storage" hidden><p>Your bag and saved items are kept in this browser. No tracking cookies. See <a href="#privacy">Privacy</a>.</p><button type="button" id="storageOk">Got it</button></div>
+<div class="storage" id="storage" hidden><p>Your cart and saved items are kept in this browser. No tracking cookies. See <a href="#privacy">Privacy</a>.</p><button type="button" id="storageOk">Got it</button></div>
 
 <dialog id="bag" class="drawer" aria-labelledby="bagTitle"></dialog>
 <dialog id="finder" class="finder" aria-labelledby="finderTitle"></dialog>
@@ -49,7 +49,7 @@
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
-<symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 9h14l1 11H4z"/><path d="M8.5 9V7a3.5 3.5 0 0 1 7 0v2"/></symbol>
+<symbol id="i-bag" viewBox="0 0 24 24"><path d="M2.500 4h2.700l2.300 11.500h10.300L20 7.500H6"/><circle cx="8.700" cy="19.500" r="1.200"/><circle cx="16.700" cy="19.500" r="1.200"/></symbol>
 <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20S4 15 4 9.200A4.200 4.200 0 0 1 12 7.400 4.200 4.200 0 0 1 20 9.200C20 15 12 20 12 20z"/></symbol>
 <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
 <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
